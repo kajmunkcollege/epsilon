@@ -55,7 +55,11 @@ void formatHexColor(char* buffer, uint32_t color) {
 
 AppearanceController::AppearanceController(Responder* parentResponder)
     : GenericSubController(parentResponder),
-      m_accentCell(&m_selectableListView, this) {}
+      m_accentCell(&m_selectableListView, this) {
+  m_accentCell.accessory()->setFillAvailableWidth(false);
+  m_accentCell.accessory()->setMinimalWidth(
+      7 * KDFont::GlyphWidth(KDFont::Size::Large) + TextCursorView::k_width);
+}
 
 const char* AppearanceController::title() const {
   return I18n::translate(I18n::Message::Appearance);
