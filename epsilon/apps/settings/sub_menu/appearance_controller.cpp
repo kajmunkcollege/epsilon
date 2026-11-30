@@ -65,23 +65,6 @@ const char* AppearanceController::title() const {
   return I18n::translate(I18n::Message::Appearance);
 }
 
-bool AppearanceController::handleEvent(Ion::Events::Event event) {
-  if (selectedRow() == k_darkModeRow) {
-    AbstractMenuCell* cell =
-        static_cast<AbstractMenuCell*>(m_selectableListView.cell(k_darkModeRow));
-    if (cell->canBeActivatedByEvent(event)) {
-      GlobalPreferences* preferences =
-          GlobalPreferences::SharedGlobalPreferences();
-      preferences->setTheme(preferences->theme() == Theme::Dark ? Theme::Light
-                                                                : Theme::Dark);
-      AppsContainer::sharedAppsContainer()->redrawWindow(true);
-      m_selectableListView.reloadSelectedCell();
-      return true;
-    }
-  }
-  return GenericSubController::handleEvent(event);
-}
-
 int AppearanceController::typeAtRow(int row) const {
   assert(row >= 0 && row < k_numberOfRows);
   return row == k_darkModeRow ? k_switchCellType : k_accentCellType;
@@ -115,7 +98,9 @@ void AppearanceController::fillCellForRow(HighlightCell* cell, int row) {
   accentCell->label()->setMessage(I18n::Message::AccentColor);
   char colorText[7];
   formatHexColor(colorText, SharedGlobalPrefs().accentColor());
-  accentCell->textField()->setText(colorText);
+  if (!accentCell->textField()->isEditing()) {
+    accentCell->textField()->setText(colorText);
+  }
 }
 
 KDCoordinate AppearanceController::nonMemoizedRowHeight(int row) {
