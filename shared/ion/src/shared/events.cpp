@@ -145,7 +145,8 @@ Event State::privateSharedGetEvent(int* timeout) {
             63 - std::countl_zero(keysSeenTransitioningFromUpToDown));
         didPressNewKey();
         m_lastEventShift =
-            SharedModifierState->shiftAlphaStatus()->shiftIsActive();
+            SharedModifierState->shiftAlphaStatus()->shiftIsActive() ||
+            state.keyDown(Keyboard::Key::Shift);
         m_lastEventAlpha =
             SharedModifierState->shiftAlphaStatus()->alphaIsActive();
         Event event(m_lastKeypress, m_lastEventShift, m_lastEventAlpha, lock);
