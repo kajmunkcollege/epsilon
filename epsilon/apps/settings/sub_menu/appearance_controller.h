@@ -1,20 +1,23 @@
 #pragma once
 
 #include <escher/menu_cell.h>
+#include <escher/menu_cell_with_editable_text.h>
 #include <escher/message_text_view.h>
 #include <escher/switch_view.h>
+#include <escher/text_field_delegate.h>
 
 #include "generic_sub_controller.h"
 
 namespace Settings {
 
-// Sub page "Uiterlijk": accent colours (hex) + dark mode switch.
-// Placeholder UI only: nothing is applied or stored yet.
-class AppearanceController : public GenericSubController {
+class AppearanceController : public GenericSubController,
+                             public Escher::TextFieldDelegate {
  public:
   AppearanceController(Escher::Responder* parentResponder);
   const char* title() const override;
   bool handleEvent(Ion::Events::Event event) override;
+  bool textFieldDidFinishEditing(Escher::AbstractTextField* textField,
+                                 Ion::Events::Event event) override;
   int numberOfRows() const override { return k_numberOfRows; }
   int typeAtRow(int row) const override;
   Escher::HighlightCell* reusableCell(int index, int type) override;
@@ -23,24 +26,21 @@ class AppearanceController : public GenericSubController {
   KDCoordinate nonMemoizedRowHeight(int row) override;
 
  private:
-  constexpr static int k_accentRow = 0;
-  constexpr static int k_secondaryAccentRow = 1;
-  constexpr static int k_darkModeRow = 2;
-  constexpr static int k_numberOfRows = 3;
-  constexpr static int k_numberOfColorCells = 2;
+  constexpr static int k_darkModeRow = 0;
+  constexpr static int k_accentColorRow = 1;
+  constexpr static int k_numberOfRows = 2;
 
-  constexpr static int k_colorCellType = 0;
-  constexpr static int k_switchCellType = 1;
+  constexpr static int k_switchCellType = 0;
+  constexpr static int k_accentCellType = 1;
 
-  using ColorCell =
-      Escher::MenuCell<Escher::MessageTextView, Escher::MessageTextView>;
   using SwitchCell =
       Escher::MenuCell<Escher::MessageTextView, Escher::EmptyCellWidget,
                        Escher::SwitchView>;
+  using AccentCell =
+      Escher::MenuCellWithEditableText<Escher::MessageTextView>;
 
-  ColorCell m_colorCells[k_numberOfColorCells];
   SwitchCell m_darkModeCell;
-  bool m_darkModeEnabled;
+  AccentCell m_accentCell;
 };
 
 }  // namespace Settings
