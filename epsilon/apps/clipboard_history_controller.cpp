@@ -30,12 +30,15 @@ int ClipboardHistoryController::numberOfRows() const {
   return 1 + (count > 0 ? count : 1);
 }
 
-Escher::HighlightCell* ClipboardHistoryController::reusableCell(int index) {
+Escher::HighlightCell* ClipboardHistoryController::reusableCell(int index,
+                                                                 int type) {
+  assert(type == 0);
   assert(0 <= index && index < k_numberOfCells);
   return &m_cells[index];
 }
 
-int ClipboardHistoryController::reusableCellCount() const {
+int ClipboardHistoryController::reusableCellCount(int type) const {
+  assert(type == 0);
   return k_numberOfCells;
 }
 
