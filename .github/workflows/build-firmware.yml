@@ -27,6 +27,11 @@ jobs:
             exit 1
           fi
 
+      # A clean build is required when APP_VERSION changes; stale objects can
+      # cause the calculator to reject the custom firmware.
+      - name: Clean previous build output
+        run: make -C epsilon clean PLATFORM=n0120
+
       # The calculator restores official firmware 26.3.0 after a reset.
       # The custom firmware must use the same APP_VERSION to be accepted.
       - name: Build both slots for N0120
