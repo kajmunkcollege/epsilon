@@ -334,9 +334,10 @@ ViewController* MainController::subControllerForCell(
     case I18n::Message::ScreenTimeout:
       return &m_screenTimeoutController;
     case I18n::Message::Language:
-    case I18n::Message::Appearance:
     case I18n::Message::Country:
       return &m_localizationController;
+    case I18n::Message::Appearance:
+      return &m_appearanceController;
     case I18n::Message::ExamMode:
       return &m_examModeController;
     case I18n::Message::PressToTest:
