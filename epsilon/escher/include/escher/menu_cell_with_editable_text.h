@@ -35,12 +35,14 @@ class EditableTextWidget : public CellWidget {
   }
 
   KDCoordinate minimalWidth() const {
-    return m_minimalWidth >= 0
-               ? m_minimalWidth
-               : Poincare::PrintFloat::glyphLengthForFloatWithPrecision(
-                     Poincare::Preferences::ShortNumberOfSignificantDigits + 1) *
-                         KDFont::GlyphWidth(m_textField->font()) +
-                     TextCursorView::k_width;
+    if (m_minimalWidth >= 0) {
+      return m_minimalWidth;
+    }
+    KDCoordinate numberWidth =
+        Poincare::PrintFloat::glyphLengthForFloatWithPrecision(
+            Poincare::Preferences::ShortNumberOfSignificantDigits + 1) *
+        KDFont::GlyphWidth(m_textField->font());
+    return numberWidth + TextCursorView::k_width;
   }
 
  private:
