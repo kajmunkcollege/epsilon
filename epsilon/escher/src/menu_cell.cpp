@@ -133,8 +133,11 @@ void AbstractMenuCell::layoutSubviews(bool force) {
     }
 
     KDCoordinate accessoryY = y + (height - accessoryHeight) / 2;
-    if (accessoryIsAnEditableTextField()) {
-      // Editable text field takes up all width
+    if (accessoryIsAnEditableTextField() &&
+        static_cast<const EditableTextWidget*>(
+            constWidget(CellWidget::Type::Accessory))
+            ->fillsAvailableWidth()) {
+      // Editable text field takes up all width by default
       accessoryWidth = xEnd - x;
     }
     accessoryRect = KDRect(xEnd - accessoryWidth, accessoryY, accessoryWidth,
@@ -150,9 +153,14 @@ void AbstractMenuCell::layoutSubviews(bool force) {
       firstColumnWidth = std::max(labelWidth, subLabelWidth);
       accessoryRowHeight = height;
     }
+    bool accessoryFillsAvailableWidth =
+        accessoryIsAnEditableTextField() &&
+        static_cast<const EditableTextWidget*>(
+            constWidget(CellWidget::Type::Accessory))
+            ->fillsAvailableWidth();
     KDCoordinate accessoryX =
-        accessoryIsAnEditableTextField()
-            // Editable text field takes up all width
+        accessoryFillsAvailableWidth
+            // Editable text field takes up all width by default
             ? k_leftOffset + k_innerHorizontalMargin + firstColumnWidth
             : xEnd - accessoryWidth;
     labelRect = KDRect(x, y + (firstRowHeight - labelHeight) / 2, labelWidth,
@@ -161,7 +169,9 @@ void AbstractMenuCell::layoutSubviews(bool force) {
                           subLabelWidth, subLabelHeight);
     accessoryRect =
         KDRect(accessoryX, y + (accessoryRowHeight - accessoryHeight) / 2,
-               xEnd - accessoryX, accessoryHeight);
+               accessoryFillsAvailableWidth ? xEnd - accessoryX
+                                            : accessoryWidth,
+               accessoryHeight);
   }
 
   // Set frames
