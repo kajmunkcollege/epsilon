@@ -1,6 +1,7 @@
 #include "clipboard_history_controller.h"
 
 #include <apps/i18n.h>
+#include <assert.h>
 #include <escher/app.h>
 #include <escher/metric.h>
 #include <ion/clipboard.h>
