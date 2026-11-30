@@ -36,6 +36,7 @@ void Clipboard::storeText(const char* text, int length) {
   assert(length == 0 ||
          UTF8Decoder::IsTheEndOfACodePoint(&text[length - 1], text));
   strlcpy(m_textBuffer, text, length + 1);
+  addHistoryItem(m_textBuffer);
   Ion::Clipboard::write(m_textBuffer);
   m_bufferState = TreeOutdated;
 }
@@ -43,13 +44,15 @@ void Clipboard::storeText(const char* text, int length) {
 void Clipboard::storeLayout(const Poincare::Layout& layout) {
   assert(!layout.isForbiddenForCopy());
   int size = layout.tree()->treeSize();
-  if (size < k_bufferSize) {
-    memcpy(m_treeBuffer, layout.tree(), size);
+  if (size >= k_bufferSize) {
+    return;
   }
+  memcpy(m_treeBuffer, layout.tree(), size);
   m_bufferState = TextOutdated;
+  updateTextFromTree();
+  addHistoryItem(m_textBuffer);
 #if !PLATFORM_DEVICE
   // Serialize in case we need it outside epsilon
-  updateTextFromTree();
   Ion::Clipboard::write(m_textBuffer);
   m_bufferState = Updated;
 #endif
@@ -58,6 +61,7 @@ void Clipboard::storeLayout(const Poincare::Layout& layout) {
 const char* Clipboard::storedText() {
   const char* systemText = Ion::Clipboard::read();
   if (systemText) {
+    addHistoryItem(systemText);
     return systemText;
   }
 
@@ -70,6 +74,7 @@ const char* Clipboard::storedText() {
 Poincare::Layout Clipboard::storedLayout() {
   const char* systemText = Ion::Clipboard::read();
   if (systemText) {
+    addHistoryItem(systemText);
     // TODO: Is it needed to use an expression here ? why not layout directly ?
     Poincare::Layout rawLayout = Poincare::Layout::Parse(systemText);
     if (rawLayout.isUninitialized()) {
@@ -91,6 +96,7 @@ Poincare::Layout Clipboard::storedLayout() {
 void Clipboard::reset() {
   strlcpy(m_textBuffer, "", 1);
   storeEmptyTree();
+  m_historyCount = 0;
   m_bufferState = Updated;
   /* As we do not want to empty the user's computer's clipboard when entering
    * exam mode, we do not reset Ion::Clipboard. */
@@ -98,6 +104,41 @@ void Clipboard::reset() {
 void Clipboard::storeEmptyTree() {
   const Poincare::Internal::Tree* emptyRack = Poincare::Internal::KRackL();
   memcpy(m_treeBuffer, emptyRack, emptyRack->treeSize());
+}
+
+const char* Clipboard::historyTextAtIndex(int index) const {
+  assert(0 <= index && index < m_historyCount);
+  return m_history[index];
+}
+
+void Clipboard::restoreHistoryItem(int index) {
+  assert(0 <= index && index < m_historyCount);
+  storeText(m_history[index]);
+}
+
+void Clipboard::addHistoryItem(const char* text) {
+  if (text == nullptr || text[0] == 0) {
+    return;
+  }
+  char item[k_bufferSize];
+  int length = std::min(k_bufferSize - 1, static_cast<int>(strlen(text)));
+  while (length > 0 &&
+         !UTF8Decoder::IsTheEndOfACodePoint(&text[length - 1], text)) {
+    length--;
+  }
+  if (length == 0) {
+    return;
+  }
+  strlcpy(item, text, length + 1);
+  if (m_historyCount > 0 && strcmp(m_history[0], item) == 0) {
+    return;
+  }
+  int lastIndex = std::min(m_historyCount, k_maxNumberOfHistoryItems - 1);
+  for (int i = lastIndex; i > 0; i--) {
+    strlcpy(m_history[i], m_history[i - 1], k_bufferSize);
+  }
+  strlcpy(m_history[0], item, k_bufferSize);
+  m_historyCount = std::min(m_historyCount + 1, k_maxNumberOfHistoryItems);
 }
 
 void Clipboard::updateTreeFromText() {
