@@ -14,6 +14,7 @@ ClipboardHistoryController::ClipboardHistoryController()
 }
 
 void ClipboardHistoryController::open() {
+  Escher::Clipboard::SharedClipboard()->storedText();
   m_selectableListView.setSize(
       KDSize(Ion::Display::Width - Escher::Metric::PopUpMargins.width(), 0));
   m_selectableListView.resetMargins();
