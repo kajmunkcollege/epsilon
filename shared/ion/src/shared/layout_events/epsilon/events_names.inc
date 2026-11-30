@@ -103,7 +103,7 @@
 "ShiftMinus",
 "",
 "",
-"",
+"ClipboardHistory",
 "",
 "",
 "",
