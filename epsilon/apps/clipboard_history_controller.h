@@ -1,5 +1,6 @@
 #pragma once
 
+#include <escher/clipboard.h>
 #include <escher/menu_cell.h>
 #include <escher/pointer_text_view.h>
 #include <escher/selectable_list_view_controller.h>
