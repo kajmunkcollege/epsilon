@@ -80,11 +80,7 @@ void deleteApps(bool isExamModeActive, bool keepAfterCrash);
 bool allowThirdParty();
 
 // Used and total size (in bytes) of the flash slot: installed software + apps
-// void flashUsage(uint32_t* usedBytes, uint32_t* totalBytes);
-void flashUsage(uint32_t* usedBytes, uint32_t* totalBytes) {
-  *usedBytes = 123 * 1024;
-  *totalBytes = 456 * 1024;
-}
+void flashUsage(uint32_t* usedBytes, uint32_t* totalBytes);
 
 // Update clearance level if there are external apps
 void updateClearanceLevel(bool isExamModeActive);
