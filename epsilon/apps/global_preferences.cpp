@@ -4,12 +4,22 @@
 
 GlobalPreferences GlobalPreferences::GlobalPreferencesInstance;
 GlobalPreferences::GlobalPreferencesData* GlobalPreferences::s_data = nullptr;
+GlobalPreferences::AppearancePreferencesData*
+    GlobalPreferences::s_appearanceData = nullptr;
 
 void GlobalPreferences::Init() {
   Ion::Storage::FileSystem::sharedFileSystem
       ->initSystemRecord<GlobalPreferencesData>();
   s_data = Ion::Storage::FileSystem::sharedFileSystem
                ->findSystemRecord<GlobalPreferencesData>();
+  if (!Ion::Storage::FileSystem::sharedFileSystem->hasRecord(
+          Ion::Storage::Record(AppearancePreferencesData::k_recordName,
+                               Ion::Storage::systemExtension))) {
+    Ion::Storage::FileSystem::sharedFileSystem
+        ->initSystemRecord<AppearancePreferencesData>();
+  }
+  s_appearanceData = Ion::Storage::FileSystem::sharedFileSystem
+                         ->findSystemRecord<AppearancePreferencesData>();
 }
 
 GlobalPreferences* GlobalPreferences::SharedGlobalPreferences() {
