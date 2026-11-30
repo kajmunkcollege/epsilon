@@ -1,0 +1,25 @@
+#pragma once
+
+#include <escher/menu_cell.h>
+#include <escher/pointer_text_view.h>
+#include <escher/selectable_list_view_controller.h>
+
+class ClipboardHistoryController
+    : public Escher::SelectableListViewController<Escher::SimpleListViewDataSource> {
+ public:
+  ClipboardHistoryController();
+  void open();
+  bool handleEvent(Ion::Events::Event event) override;
+  int numberOfRows() const override;
+  Escher::HighlightCell* reusableCell(int index) override;
+  int reusableCellCount() const override;
+  void fillCellForRow(Escher::HighlightCell* cell, int row) override;
+  bool canSelectCellAtRow(int row) override;
+  KDCoordinate nonMemoizedRowHeight(int row) override;
+
+ private:
+  constexpr static int k_numberOfCells =
+      Escher::Clipboard::k_maxNumberOfHistoryItems + 1;
+  using HistoryCell = Escher::MenuCell<Escher::PointerTextView>;
+  HistoryCell m_cells[k_numberOfCells];
+};
