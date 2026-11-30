@@ -79,8 +79,6 @@ Theme ColorPicker::GetCurrentTheme() { return SharedPreferences->theme(); }
 KDColor ColorPicker::Get(Theme theme, ThemeComponent component) {
   KDColor accent = KDColor::RGB24(SharedGlobalPrefs().accentColor());
   switch (component) {
-    case ThemeComponent::ActiveTabSelected:
-    case ThemeComponent::InactiveTabSelected:
     case ThemeComponent::TitleBar:
     case ThemeComponent::SeparatorTitleBar:
     case ThemeComponent::SurfaceSelectApps:
