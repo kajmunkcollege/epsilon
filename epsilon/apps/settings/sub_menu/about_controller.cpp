@@ -82,6 +82,13 @@ bool AboutController::handleEvent(Ion::Events::Event event) {
     return true;
   }
 #endif
+  if ((event == Ion::Events::OK || event == Ion::Events::EXE ||
+       event == Ion::Events::Right) &&
+      selectedRow() == Row(CellType::Storage)) {
+    // Open the sub menu showing the memory and storage usage
+    stackController()->push(&m_storageController);
+    return true;
+  }
   if (event == Ion::Events::OK || event == Ion::Events::EXE) {
     if (selectedRow() == Row(CellType::Version)) {
       /* When pressing OK on the version cell, the display cycles between
@@ -110,11 +117,6 @@ bool AboutController::handleEvent(Ion::Events::Event event) {
       }
       assert(false);  // Text not found in cycle
     }
-    if (selectedRow() == Row(CellType::Storage)) {
-      // Open the sub menu showing the memory and storage usage
-      stackController()->push(&m_storageController);
-      return true;
-    }
 #if TERMS_OF_USE
     if (selectedRow() == Row(CellType::TermsOfUse)) {
       Ion::Events::openURL(I18n::translate(I18n::Message::TermsOfUseLink));
@@ -127,12 +129,27 @@ bool AboutController::handleEvent(Ion::Events::Event event) {
 }
 
 HighlightCell* AboutController::reusableCell(int index, int type) {
-  assert(type == 0);
+  if (type == k_chevronCellType) {
+    assert(index == 0);
+    return &m_storageCell;
+  }
+  assert(type == k_defaultCellType);
   assert(index >= 0 && index < k_totalNumberOfCell);
   return &m_cells[index];
 }
 
+int AboutController::typeAtRow(int row) const {
+  return row == Row(CellType::Storage) ? k_chevronCellType : k_defaultCellType;
+}
+
+int AboutController::reusableCellCount(int type) const {
+  return type == k_chevronCellType ? 1 : k_totalNumberOfCell;
+}
+
 KDCoordinate AboutController::nonMemoizedRowHeight(int row) {
+  if (typeAtRow(row) == k_chevronCellType) {
+    return protectedNonMemoizedRowHeight(&m_storageCell, row);
+  }
   return m_cells[row].isVisible()
              ? m_cells[row].minimalSizeForOptimalDisplay().height()
              : 0;
@@ -152,6 +169,7 @@ void AboutController::viewWillAppear() {
   for (int i = 0; i < k_totalNumberOfCell; i++) {
     m_cells[i].subLabel()->setText(messages[i]);
   }
+  m_storageCell.subLabel()->setText("");
   if (strlen(deviceName()) == 0) {
     m_cells[Row(CellType::DeviceName)].setVisible(false);
   }

@@ -165,9 +165,20 @@ void deleteApps(bool isExamModeActive, bool keepAfterCrash) {
 bool allowThirdParty() { return true; }
 
 void flashUsage(uint32_t* usedBytes, uint32_t* totalBytes) {
+  namespace Config = Ion::Device::Board::Config;
+  /* The external flash is split in two slots (A and B) of the same size. Each
+   * slot contains the installed software (kernel + userland), followed by the
+   * external apps. */
+  constexpr uint32_t k_slotLength = Config::ExternalFlashLength / 2;
   uint8_t* start = &_external_apps_flash_start;
   uint8_t* end = &_external_apps_flash_end;
-  *totalBytes = static_cast<uint32_t>(end - start);
+  uint32_t slotOrigin =
+      Config::ExternalFlashOrigin +
+      ((reinterpret_cast<uint32_t>(start) - Config::ExternalFlashOrigin) /
+       k_slotLength) *
+          k_slotLength;
+  *totalBytes = reinterpret_cast<uint32_t>(end) - slotOrigin;
+
   /* Apps are stored one after the other, each one starting on a sector
    * boundary. The used size is the position after the last app. */
   uint8_t* address = start;
@@ -182,7 +193,7 @@ void flashUsage(uint32_t* usedBytes, uint32_t* totalBytes) {
   if (address > end) {
     address = end;
   }
-  *usedBytes = static_cast<uint32_t>(address - start);
+  *usedBytes = reinterpret_cast<uint32_t>(address) - slotOrigin;
 }
 
 void updateClearanceLevel(bool isExamModeActive) {
