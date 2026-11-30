@@ -115,7 +115,7 @@ const EventData s_dataForEvent[Event::k_specialEventsOffset] = {
     TL(),
     U(),
     U(),
-    U(),
+    TL(),
     U(),
     U(),
     U(),
