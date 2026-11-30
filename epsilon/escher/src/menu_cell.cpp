@@ -107,6 +107,15 @@ void AbstractMenuCell::layoutSubviews(bool force) {
       shouldHideSublabel() ? 0 : std::min(thisSubLabelSize.width(), width);
   KDCoordinate accessoryHeight = std::min(thisAccessorySize.height(), height);
   KDCoordinate accessoryWidth = std::min(thisAccessorySize.width(), width);
+  if (accessoryIsAnEditableTextField()) {
+    const EditableTextWidget* editableWidget =
+        static_cast<const EditableTextWidget*>(
+            constWidget(CellWidget::Type::Accessory));
+    if (!editableWidget->fillsAvailableWidth()) {
+      accessoryWidth = std::min(
+          std::max(accessoryWidth, editableWidget->minimalWidth()), width);
+    }
+  }
 
   KDRect labelRect = KDRectZero, subLabelRect = KDRectZero,
          accessoryRect = KDRectZero;
