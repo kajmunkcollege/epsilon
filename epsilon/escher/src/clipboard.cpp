@@ -9,6 +9,7 @@
 #include <poincare/user_expression.h>
 
 #include <algorithm>
+#include <string.h>
 
 namespace Escher {
 
