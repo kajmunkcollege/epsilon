@@ -82,6 +82,8 @@ KDColor ColorPicker::Get(Theme theme, ThemeComponent component) {
     case ThemeComponent::ActiveTabSelected:
     case ThemeComponent::InactiveTabSelected:
     case ThemeComponent::TitleBar:
+    case ThemeComponent::SeparatorTitleBar:
+    case ThemeComponent::SurfaceSelectApps:
     case ThemeComponent::SwitchButtonActive:
     case ThemeComponent::ToggleDotActive:
     case ThemeComponent::Curve:
