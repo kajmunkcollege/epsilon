@@ -176,11 +176,13 @@ void AbstractMenuCell::layoutSubviews(bool force) {
                        labelHeight);
     subLabelRect = KDRect(x, y + firstRowHeight + k_innerVerticalMargin,
                           subLabelWidth, subLabelHeight);
-    accessoryRect =
-        KDRect(accessoryX, y + (accessoryRowHeight - accessoryHeight) / 2,
-               accessoryFillsAvailableWidth ? xEnd - accessoryX
-                                            : accessoryWidth,
-               accessoryHeight);
+    KDCoordinate accessoryFrameWidth = accessoryWidth;
+    if (accessoryFillsAvailableWidth) {
+      accessoryFrameWidth = xEnd - accessoryX;
+    }
+    accessoryRect = KDRect(accessoryX,
+                           y + (accessoryRowHeight - accessoryHeight) / 2,
+                           accessoryFrameWidth, accessoryHeight);
   }
 
   // Set frames
