@@ -52,7 +52,7 @@ SHIFT_ALPHA_KEY(Plus, 7, 3, ShiftPlus, LowerZ, UpperZ)
 SHIFT_ALPHA_KEY(Minus, 7, 4, ShiftMinus, Space, UpperSpaceDummy)
 
 ALPHA_KEY(Zero, 8, 0, Question, UpperQuestionDummy)
-ALPHA_KEY(Dot, 8, 1, Exclamation, UpperExclamationDummy)
+SHIFT_ALPHA_KEY(Dot, 8, 1, ClipboardHistory, Exclamation, UpperExclamationDummy)
 PLAIN_KEY(EE, 8, 2)
 PLAIN_KEY(Ans, 8, 3)
 PLAIN_KEY(EXE, 8, 4)
