@@ -35,8 +35,7 @@ class AppearanceController : public GenericSubController,
   using SwitchCell =
       Escher::MenuCell<Escher::MessageTextView, Escher::EmptyCellWidget,
                        Escher::SwitchView>;
-  using AccentCell =
-      Escher::MenuCellWithEditableText<Escher::MessageTextView>;
+  using AccentCell = Escher::MenuCellWithEditableText<Escher::MessageTextView>;
 
   SwitchCell m_darkModeCell;
   AccentCell m_accentCell;
