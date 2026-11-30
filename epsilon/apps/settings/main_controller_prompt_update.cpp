@@ -12,6 +12,7 @@ constexpr MessageTree s_modelMenu[] = {
     MessageTree(I18n::Message::Brightness),
     MessageTree(I18n::Message::ScreenTimeout, s_modelScreenTimeoutChildren),
     MessageTree(I18n::Message::Accessibility, s_modelAccessibilityChildren),
+    MessageTree(I18n::Message::Appearance),
     MessageTree(I18n::Message::FontSizes, s_modelFontChildren),
     MessageTree(I18n::Message::Language),
     MessageTree(I18n::Message::Country),
