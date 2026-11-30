@@ -174,6 +174,11 @@ bool MathToolboxController::selectSubMenu(int selectedRow) {
 bool MathToolboxController::selectLeaf(int selectedRow) {
   assert(typeAtRow(selectedRow) == k_leafCellType);
   const ToolboxMessageTree* messageTree = messageTreeModelAtIndex(selectedRow);
+  if (messageTree->label() == I18n::Message::ClipboardHistory) {
+    App::app()->modalViewController()->dismissModal();
+    AppsContainer::sharedAppsContainer()->openClipboardHistory();
+    return true;
+  }
   if (displayMessageTreeDisabledPopUp(messageTree)) {
     return true;
   }

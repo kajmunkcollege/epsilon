@@ -54,6 +54,7 @@ class AppsContainer : public Escher::Container, Ion::Storage::StorageDelegate {
   void setHardwareTestVariant(HardwareTest::Variant variant);
   Shared::PromptController* promptController();
   void redrawWindow(bool force = false);
+  void openClipboardHistory();
   void setDFUBetweenEvents(bool active) { m_dfuBetweenEvents = active; }
 
   // Ion::Storage::StorageDelegate

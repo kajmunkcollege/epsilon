@@ -39,12 +39,6 @@ Event::Event(Keyboard::Key key, bool shift, bool alpha, bool lock) {
          static_cast<int>(key) < Keyboard::NumberOfKeys);
   m_id = Events::None;
 
-  // Shift+Dot opens the clipboard history instead of inserting a period.
-  if (key == Keyboard::Key::Dot && shift) {
-    m_id = ClipboardHistory;
-    return;
-  }
-
   int noFallbackOffsets[] = {k_plainEventsOffset};
   int shiftFallbackOffsets[] = {k_shiftEventsOffset, k_plainEventsOffset};
 #if ION_KEYBOARD_HAS_ALPHA
@@ -150,10 +144,7 @@ Event State::privateSharedGetEvent(int* timeout) {
         m_lastEventAlpha =
             SharedModifierState->shiftAlphaStatus()->alphaIsActive();
         Event event(m_lastKeypress, m_lastEventShift, m_lastEventAlpha, lock);
-        Event modifierEvent = event == ClipboardHistory
-                                  ? Event::PlainKey(m_lastKeypress)
-                                  : event;
-        SharedModifierState->updateModifiersFromEvent(modifierEvent, state);
+        SharedModifierState->updateModifiersFromEvent(event, state);
         m_lastEvent = event;
         m_lastRepeatReturnTime = Ion::Timing::millis();
         return event;
@@ -243,7 +234,7 @@ bool sharedIsDefined(uint8_t eventId) {
     return (e == None || e == Termination || e == USBEnumeration ||
             e == USBPlug || e == BatteryCharging ||
             e == DeprecatedExternalText || e == Idle || e == ExternalText ||
-            e == Timeout || e == ClipboardHistory);
+            e == Timeout);
   }
 }
 

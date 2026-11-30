@@ -202,7 +202,6 @@ enum class EventId : uint8_t {
    * between events. It is not propagated to the apps but sets timeout to 0
    * in getEvent instead. */
   Timeout = Event::Special(9),
-  ClipboardHistory = Event::Special(10),
 
 #include <ion/keys.inc>
 };
