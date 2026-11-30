@@ -5,6 +5,7 @@
 #include <ion/events.h>
 
 #include "apps_window.h"
+#include "clipboard_history_controller.h"
 #include "backlight_dimming_timer.h"
 #include "battery_timer.h"
 #include "empty_battery_window.h"
@@ -86,6 +87,7 @@ class AppsContainer : public Escher::Container, Ion::Storage::StorageDelegate {
   bool m_dfuBetweenEvents;
   FocusManager m_focusManager;
   AppsWindow m_window;
+  ClipboardHistoryController m_clipboardHistoryController;
   EmptyBatteryWindow m_emptyBatteryWindow;
   ExamPopUpController m_examPopUpController;
   Shared::PromptController m_promptController;
