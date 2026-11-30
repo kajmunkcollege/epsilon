@@ -155,17 +155,7 @@ bool AppsContainer::dispatchEvent(Ion::Events::Event event) {
     Ion::LED::updateColorWithPlugAndCharge();
   }
 
-  bool didProcessEvent = false;
-  if (event == Ion::Events::ClipboardHistory) {
-    Escher::App* app = activeApp();
-    if (app && !app->modalViewController()->isDisplayingModal()) {
-      m_clipboardHistoryController.open();
-      window()->redraw();
-    }
-    didProcessEvent = true;
-  } else {
-    didProcessEvent = Container::dispatchEvent(event);
-  }
+  bool didProcessEvent = Container::dispatchEvent(event);
 
   if (!didProcessEvent) {
     didProcessEvent = processEvent(event);
@@ -431,6 +421,14 @@ Shared::PromptController* AppsContainer::promptController() {
 }
 
 void AppsContainer::redrawWindow(bool force) { m_window.redraw(force); }
+
+void AppsContainer::openClipboardHistory() {
+  Escher::App* app = activeApp();
+  if (app && !app->modalViewController()->isDisplayingModal()) {
+    m_clipboardHistoryController.open();
+    window()->redraw();
+  }
+}
 
 bool AppsContainer::storageCanChangeForRecordName(
     const Ion::Storage::Record::Name recordName) const {

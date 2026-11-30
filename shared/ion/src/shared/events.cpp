@@ -39,12 +39,6 @@ Event::Event(Keyboard::Key key, bool shift, bool alpha, bool lock) {
          static_cast<int>(key) < Keyboard::NumberOfKeys);
   m_id = Events::None;
 
-  // Shift+Dot opens the clipboard history instead of inserting a period.
-  if (key == Keyboard::Key::Dot && shift) {
-    m_id = ClipboardHistory;
-    return;
-  }
-
   int noFallbackOffsets[] = {k_plainEventsOffset};
   int shiftFallbackOffsets[] = {k_shiftEventsOffset, k_plainEventsOffset};
 #if ION_KEYBOARD_HAS_ALPHA
