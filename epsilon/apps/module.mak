@@ -1,6 +1,7 @@
 $(call create_module,apps,1, \
   apps_container.cpp:-test \
   apps_container_helper.cpp:-test \
+  clipboard_history_controller.cpp \
   apps_container_launch_default.cpp:-onboarding:-test \
   apps_container_launch_on_boarding.cpp:+onboarding:-test \
   apps_container_prompt_beta.cpp:+beta:-test \
