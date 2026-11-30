@@ -40,7 +40,7 @@ Event::Event(Keyboard::Key key, bool shift, bool alpha, bool lock) {
   m_id = Events::None;
 
   // Shift+Dot opens the clipboard history instead of inserting a period.
-  if (key == Keyboard::Key::Dot && shift && !alpha) {
+  if (key == Keyboard::Key::Dot && shift) {
     m_id = ClipboardHistory;
     return;
   }
