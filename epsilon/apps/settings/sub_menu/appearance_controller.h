@@ -15,7 +15,6 @@ class AppearanceController : public GenericSubController,
  public:
   AppearanceController(Escher::Responder* parentResponder);
   const char* title() const override;
-  bool handleEvent(Ion::Events::Event event) override;
   bool textFieldDidFinishEditing(Escher::AbstractTextField* textField,
                                  Ion::Events::Event event) override;
   int numberOfRows() const override { return k_numberOfRows; }
