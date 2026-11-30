@@ -155,7 +155,17 @@ bool AppsContainer::dispatchEvent(Ion::Events::Event event) {
     Ion::LED::updateColorWithPlugAndCharge();
   }
 
-  bool didProcessEvent = Container::dispatchEvent(event);
+  bool didProcessEvent = false;
+  if (event == Ion::Events::ClipboardHistory) {
+    Escher::App* app = activeApp();
+    if (app && !app->modalViewController()->isDisplayingModal()) {
+      m_clipboardHistoryController.open();
+      window()->redraw();
+    }
+    didProcessEvent = true;
+  } else {
+    didProcessEvent = Container::dispatchEvent(event);
+  }
 
   if (!didProcessEvent) {
     didProcessEvent = processEvent(event);
