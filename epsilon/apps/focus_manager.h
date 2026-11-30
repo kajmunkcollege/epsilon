@@ -25,11 +25,11 @@ class FocusManager : public Escher::View {
 
  private:
   // Events that will always reset focus
-  constexpr static std::array<Ion::Events::Event, 8> k_eventsThatResetFocus = {
+  constexpr static std::array<Ion::Events::Event, 7> k_eventsThatResetFocus = {
       Ion::Events::Home,    Ion::Events::ShiftMinus,
       Ion::Events::Back,    Ion::Events::Toolbox,
       Ion::Events::Var,     Ion::Events::OK,
-      Ion::Events::EXE,     Ion::Events::ClipboardHistory};
+      Ion::Events::EXE};
 
   /* Focus parameters */
   constexpr static int k_factor = 2;
