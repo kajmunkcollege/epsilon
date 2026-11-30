@@ -78,14 +78,10 @@ Theme ColorPicker::GetCurrentTheme() { return SharedPreferences->theme(); }
 
 KDColor ColorPicker::Get(Theme theme, ThemeComponent component) {
   KDColor accent = KDColor::RGB24(SharedGlobalPrefs().accentColor());
-  uint32_t luminance = 299 * accent.red() + 587 * accent.green() +
-                       114 * accent.blue();
-  KDColor accentText = luminance >= 128000 ? Palette::Black : Palette::White;
   switch (component) {
     case ThemeComponent::ActiveTabSelected:
     case ThemeComponent::InactiveTabSelected:
-    case ThemeComponent::SurfaceSelect:
-    case ThemeComponent::SurfaceSelectApps:
+    case ThemeComponent::TitleBar:
     case ThemeComponent::SwitchButtonActive:
     case ThemeComponent::ToggleDotActive:
     case ThemeComponent::Curve:
@@ -94,9 +90,6 @@ KDColor ColorPicker::Get(Theme theme, ThemeComponent component) {
     case ThemeComponent::BorderPurple:
     case ThemeComponent::TextPurple:
       return accent;
-    case ThemeComponent::TextSelect:
-    case ThemeComponent::TextSelectPurple:
-      return accentText;
     default:
       break;
   }
