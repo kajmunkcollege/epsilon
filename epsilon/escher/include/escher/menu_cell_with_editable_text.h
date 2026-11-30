@@ -18,6 +18,9 @@ class EditableTextWidget : public CellWidget {
  public:
   void setTextField(TextField* textField) { m_textField = textField; }
   bool isEditing() const { return m_textField->isEditing(); }
+  void setMinimalWidth(KDCoordinate width) { m_minimalWidth = width; }
+  void setFillAvailableWidth(bool fill) { m_fillAvailableWidth = fill; }
+  bool fillsAvailableWidth() const { return m_fillAvailableWidth; }
 
   // CellWidget
   const View* view() const override { return m_textField; }
@@ -32,14 +35,18 @@ class EditableTextWidget : public CellWidget {
   }
 
   KDCoordinate minimalWidth() const {
-    return Poincare::PrintFloat::glyphLengthForFloatWithPrecision(
-               Poincare::Preferences::ShortNumberOfSignificantDigits + 1) *
-               KDFont::GlyphWidth(m_textField->font()) +
-           TextCursorView::k_width;
+    return m_minimalWidth >= 0
+               ? m_minimalWidth
+               : Poincare::PrintFloat::glyphLengthForFloatWithPrecision(
+                     Poincare::Preferences::ShortNumberOfSignificantDigits + 1) *
+                         KDFont::GlyphWidth(m_textField->font()) +
+                     TextCursorView::k_width;
   }
 
  private:
   TextField* m_textField;
+  KDCoordinate m_minimalWidth = -1;
+  bool m_fillAvailableWidth = true;
 };
 
 /* This abstract class only purpose is to make the templated class
