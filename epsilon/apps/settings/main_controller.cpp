@@ -79,6 +79,7 @@ MainController::MainController(Responder* parentResponder)
       m_pressToTestController(this),
       m_testModeController(this, this),
       m_aboutController(this),
+      m_appearanceController(this),
       m_resetController(Invocation::Builder<MainController>(
                             [](MainController* controller, void* sender) {
                               Ion::Reset::coreDeleteApps();
@@ -333,6 +334,7 @@ ViewController* MainController::subControllerForCell(
     case I18n::Message::ScreenTimeout:
       return &m_screenTimeoutController;
     case I18n::Message::Language:
+    case I18n::Message::Appearance
     case I18n::Message::Country:
       return &m_localizationController;
     case I18n::Message::ExamMode:
