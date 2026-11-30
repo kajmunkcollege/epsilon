@@ -32,11 +32,11 @@ jobs:
       - name: Clean previous build output
         run: make -C epsilon clean PLATFORM=n0120
 
-      # The calculator restores official firmware 26.3.0 after a reset.
+      # The calculator restores official firmware 26.4.0 after a reset.
       # The custom firmware must use the same APP_VERSION to be accepted.
       - name: Build both slots for N0120
         run: |
-          make -j4 -C epsilon PLATFORM=n0120 APP_VERSION=26.3.0 userland.A.allow3rdparty.dfu userland.B.allow3rdparty.dfu
+          make -j4 -C epsilon PLATFORM=n0120 APP_VERSION=26.4.0 userland.A.allow3rdparty.dfu userland.B.allow3rdparty.dfu
 
       - uses: actions/upload-artifact@v4
         with:
