@@ -19,7 +19,7 @@
 #include "sub_menu/press_to_test_controller.h"
 #include "sub_menu/screen_timeout_controller.h"
 #include "sub_menu/test_mode_controller.h"
-#include "appearance_controller.h"
+#include "sub_menu/appearance_controller.h"
 
 namespace Settings {
 
