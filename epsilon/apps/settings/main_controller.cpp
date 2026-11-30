@@ -47,8 +47,7 @@ constexpr MessageTree
         MessageTree(I18n::Message::SoftwareVersion),
         MessageTree(I18n::Message::SerialNumber),
         MessageTree(I18n::Message::FccId),
-        MessageTree(I18n::Message::StorageUsage),
-        MessageTree(I18n::Message::ExternalAppsUsage),
+        MessageTree(I18n::Message::StorageMenu),
 #if TERMS_OF_USE
         MessageTree(I18n::Message::TermsOfUse),
 #endif

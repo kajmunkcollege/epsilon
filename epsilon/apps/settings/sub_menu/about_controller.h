@@ -6,6 +6,7 @@
 #include <escher/message_text_view.h>
 
 #include "generic_sub_controller.h"
+#include "storage_controller.h"
 
 namespace Settings {
 
@@ -23,7 +24,6 @@ class AboutController : public GenericSubController {
     SerialNumber,
     FCCID,
     Storage,
-    ExternalApps,
 #if TERMS_OF_USE
     TermsOfUse,
 #endif
@@ -36,18 +36,14 @@ class AboutController : public GenericSubController {
 
  private:
   const char* deviceName() const;
-  void updateStorageText();
-  // "42/42 KB" plus the terminating null character
-  constexpr static int k_storageTextSize = 16;
-  char m_storageText[k_storageTextSize];
-  // "3999/3999 KB" plus the terminating null character
-  char m_appsText[k_storageTextSize];
   Escher::MenuCell<Escher::MessageTextView, Escher::OneLineBufferTextView<>>
       m_cells[k_totalNumberOfCell];
 #ifdef HARDWARE_CHECKUP
   Shared::MessagePopUpController m_hardwareCheckupPopUpController;
 #endif
   Shared::MessagePopUpController m_hardwareTestPopUpController;
+  // Sub menu opened from the Storage row
+  StorageController m_storageController;
 };
 
 }  // namespace Settings
