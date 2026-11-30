@@ -14,6 +14,10 @@ class Clipboard {
   Poincare::Layout storedLayout();
   void reset();
   constexpr static int k_bufferSize = TextField::MaxBufferSize();
+  constexpr static int k_maxNumberOfHistoryItems = 8;
+  int historyCount() const { return m_historyCount; }
+  const char* historyTextAtIndex(int index) const;
+  void restoreHistoryItem(int index);
 
  protected:
   Clipboard() { reset(); }
@@ -35,6 +39,9 @@ class Clipboard {
 
  private:
   void storeEmptyTree();
+  void addHistoryItem(const char* text);
+  char m_history[k_maxNumberOfHistoryItems][k_bufferSize] = {};
+  int m_historyCount = 0;
   BufferState m_bufferState = Updated;
 };
 
