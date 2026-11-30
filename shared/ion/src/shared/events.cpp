@@ -150,7 +150,10 @@ Event State::privateSharedGetEvent(int* timeout) {
         m_lastEventAlpha =
             SharedModifierState->shiftAlphaStatus()->alphaIsActive();
         Event event(m_lastKeypress, m_lastEventShift, m_lastEventAlpha, lock);
-        SharedModifierState->updateModifiersFromEvent(event, state);
+        Event modifierEvent = event == ClipboardHistory
+                                  ? Event::PlainKey(m_lastKeypress)
+                                  : event;
+        SharedModifierState->updateModifiersFromEvent(modifierEvent, state);
         m_lastEvent = event;
         m_lastRepeatReturnTime = Ion::Timing::millis();
         return event;
@@ -240,7 +243,7 @@ bool sharedIsDefined(uint8_t eventId) {
     return (e == None || e == Termination || e == USBEnumeration ||
             e == USBPlug || e == BatteryCharging ||
             e == DeprecatedExternalText || e == Idle || e == ExternalText ||
-            e == Timeout);
+            e == Timeout || e == ClipboardHistory);
   }
 }
 
