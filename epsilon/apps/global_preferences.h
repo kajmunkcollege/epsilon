@@ -38,6 +38,16 @@ class GlobalPreferences : public Escher::LayoutPreferences::Interface,
   Escher::Theme theme() const override { return s_data->m_theme; }
   void setTheme(Escher::Theme theme) { s_data->m_theme = theme; }
 
+  uint32_t accentColor() const {
+    return s_appearanceData ? s_appearanceData->m_accentColor
+                            : k_defaultAccentColor;
+  }
+  void setAccentColor(uint32_t color) {
+    if (s_appearanceData) {
+      s_appearanceData->m_accentColor = color & 0xFFFFFF;
+    }
+  }
+
   bool allowFocus() const { return s_data->m_allowFocus; }
   void setAllowFocus(bool allowFocus) { s_data->m_allowFocus = allowFocus; }
 
@@ -203,6 +213,7 @@ class GlobalPreferences : public Escher::LayoutPreferences::Interface,
 
  private:
   constexpr static uint8_t k_version = 3;
+  constexpr static uint32_t k_defaultAccentColor = 0xFFB734;
 
 #if __EMSCRIPTEN__
   using BrightnessType = emscripten_align1_int;
@@ -276,6 +287,15 @@ class GlobalPreferences : public Escher::LayoutPreferences::Interface,
         bool operator==(const GlobalPreferencesData&) const = default;
       };)
 
+  struct __attribute__((packed)) AppearancePreferencesData {
+    friend Ion::Storage::FileSystem;
+    constexpr static char k_recordName[] = "ap";
+    uint8_t m_version = 1;
+    uint32_t m_accentColor = k_defaultAccentColor;
+    bool operator==(const AppearancePreferencesData&) const = default;
+  };
+  static_assert(sizeof(AppearancePreferencesData) == 5);
+
 #if PLATFORM_DEVICE
   CODE_GUARD(
       global_preferences_size, 1889251624,  //
@@ -286,6 +306,7 @@ class GlobalPreferences : public Escher::LayoutPreferences::Interface,
   )
 #endif
   static GlobalPreferencesData* s_data;
+  static AppearancePreferencesData* s_appearanceData;
 
 #if __EMSCRIPTEN
   /* GlobalPreferencesData lives in the Storage which does not enforce

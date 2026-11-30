@@ -1,3 +1,4 @@
+#include <apps/global_preferences.h>
 #include <escher/layout_preferences.h>
 #include <escher/palette.h>
 #include <escher/theme/color_picker.h>
@@ -76,6 +77,22 @@ bool ColorPicker::HasTableGrid() {
 Theme ColorPicker::GetCurrentTheme() { return SharedPreferences->theme(); }
 
 KDColor ColorPicker::Get(Theme theme, ThemeComponent component) {
+  KDColor accent = KDColor::RGB24(SharedGlobalPrefs().accentColor());
+  switch (component) {
+    case ThemeComponent::TitleBar:
+    case ThemeComponent::SeparatorTitleBar:
+    case ThemeComponent::SurfaceSelectApps:
+    case ThemeComponent::SwitchButtonActive:
+    case ThemeComponent::ToggleDotActive:
+    case ThemeComponent::Curve:
+    case ThemeComponent::TokenMainColor:
+    case ThemeComponent::TokenBatteryLevel:
+    case ThemeComponent::BorderPurple:
+    case ThemeComponent::TextPurple:
+      return accent;
+    default:
+      break;
+  }
   switch (theme) {
     case Theme::Light:
       return k_lightTheme.get(component);
