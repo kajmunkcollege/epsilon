@@ -7,83 +7,92 @@
 #include <ion/clipboard.h>
 
 ClipboardHistoryController::ClipboardHistoryController()
-    : SelectableListViewController(nullptr) {
-  for (int i = 0; i < k_numberOfCells; i++) {
-    m_cells[i].label()->setFont(KDFont::Size::Small);
-  }
-}
+    : StackViewController::Custom<1>(
+          nullptr, &m_listController, Escher::StackView::Style::PurpleWhite),
+      m_listController(this) {}
 
 void ClipboardHistoryController::open() {
   Escher::Clipboard::SharedClipboard()->storedText();
+  m_listController.prepare();
+  Escher::App::app()->displayModalViewController(
+      this, KDGlyph::k_alignCenter, KDGlyph::k_alignCenter,
+      Escher::Metric::PopUpMargins);
+  if (Escher::Clipboard::SharedClipboard()->historyCount() > 0) {
+    m_listController.selectableListView()->selectCell(0);
+  }
+}
+
+ClipboardHistoryController::ListController::ListController(
+    Escher::Responder* parentResponder)
+    : SelectableListViewController(parentResponder) {}
+
+const char* ClipboardHistoryController::ListController::title() const {
+  return I18n::translate(I18n::Message::ClipboardHistory);
+}
+
+void ClipboardHistoryController::ListController::prepare() {
   m_selectableListView.setSize(
       KDSize(Ion::Display::Width - Escher::Metric::PopUpMargins.width(), 0));
   m_selectableListView.resetMargins();
   m_selectableListView.hideScrollBars();
   m_selectableListView.reloadData(false);
-  Escher::App::app()->displayModalViewController(
-      this, KDGlyph::k_alignCenter, KDGlyph::k_alignCenter,
-      Escher::Metric::PopUpMargins);
-  m_selectableListView.selectCell(1);
 }
 
-int ClipboardHistoryController::numberOfRows() const {
+int ClipboardHistoryController::ListController::numberOfRows() const {
   int count = Escher::Clipboard::SharedClipboard()->historyCount();
-  return 1 + (count > 0 ? count : 1);
+  return count > 0 ? count : 1;
 }
 
-Escher::HighlightCell* ClipboardHistoryController::reusableCell(int index,
-                                                                 int type) {
+Escher::HighlightCell*
+ClipboardHistoryController::ListController::reusableCell(int index, int type) {
   assert(type == 0);
   assert(0 <= index && index < k_numberOfCells);
   return &m_cells[index];
 }
 
-int ClipboardHistoryController::reusableCellCount(int type) const {
+int ClipboardHistoryController::ListController::reusableCellCount(
+    int type) const {
   assert(type == 0);
   return k_numberOfCells;
 }
 
-void ClipboardHistoryController::fillCellForRow(Escher::HighlightCell* cell,
-                                                int row) {
+void ClipboardHistoryController::ListController::fillCellForRow(
+    Escher::HighlightCell* cell, int row) {
   HistoryCell* historyCell = static_cast<HistoryCell*>(cell);
   Escher::Clipboard* clipboard = Escher::Clipboard::SharedClipboard();
-  const char* text = row == 0
-                         ? I18n::translate(I18n::Message::ClipboardHistory)
-                         : (clipboard->historyCount() == 0
-                                ? I18n::translate(I18n::Message::ClipboardEmpty)
-                                : clipboard->historyTextAtIndex(row - 1));
+  const char* text = clipboard->historyCount() == 0
+                         ? I18n::translate(I18n::Message::ClipboardEmpty)
+                         : clipboard->historyTextAtIndex(row);
   historyCell->label()->setText(text);
-  historyCell->label()->setFont(row == 0 ? KDFont::Size::Large
-                                        : KDFont::Size::Small);
-  historyCell->label()->setAlignment(
-      row == 0 ? KDGlyph::k_alignCenter : KDGlyph::k_alignLeft,
-      KDGlyph::k_alignCenter);
+  historyCell->label()->setFont(KDFont::Size::Small);
+  historyCell->label()->setAlignment(KDGlyph::k_alignLeft,
+                                     KDGlyph::k_alignCenter);
 }
 
-bool ClipboardHistoryController::canSelectCellAtRow(int row) {
-  return row > 0;
+bool ClipboardHistoryController::ListController::canSelectCellAtRow(int row) {
+  return row < Escher::Clipboard::SharedClipboard()->historyCount();
 }
 
-KDCoordinate ClipboardHistoryController::nonMemoizedRowHeight(int row) {
+KDCoordinate ClipboardHistoryController::ListController::nonMemoizedRowHeight(
+    int row) {
   HistoryCell tempCell;
-  tempCell.label()->setFont(row == 0 ? KDFont::Size::Large
-                                     : KDFont::Size::Small);
+  tempCell.label()->setFont(KDFont::Size::Small);
   return protectedNonMemoizedRowHeight(&tempCell, row);
 }
 
-bool ClipboardHistoryController::handleEvent(Ion::Events::Event event) {
+bool ClipboardHistoryController::ListController::handleEvent(
+    Ion::Events::Event event) {
   if (event != Ion::Events::OK && event != Ion::Events::EXE) {
     return false;
   }
   int row = m_selectableListView.selectedRow();
-  if (row <= 0) {
+  if (row < 0) {
     return true;
   }
   Escher::App* app = Escher::App::app();
   Escher::Clipboard* clipboard = Escher::Clipboard::SharedClipboard();
-  int historyIndex = row - 1;
-  if (historyIndex < clipboard->historyCount()) {
-    clipboard->restoreHistoryItem(historyIndex);
+  if (row < clipboard->historyCount()) {
+    clipboard->restoreHistoryItem(row);
     Ion::Clipboard::sendBufferToSystemClipboard();
     app->modalViewController()->dismissModal();
     app->processEvent(Ion::Events::Paste);
