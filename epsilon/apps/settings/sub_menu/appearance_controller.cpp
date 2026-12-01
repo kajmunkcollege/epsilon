@@ -62,7 +62,7 @@ AppearanceController::AppearanceController(Responder* parentResponder)
 }
 
 const char* AppearanceController::title() const {
-  return I18n::translate(I18n::Message::Appearance);
+  return I18n::translate(I18n::Message::SettingsAppearance);
 }
 
 int AppearanceController::typeAtRow(int row) const {
@@ -87,7 +87,7 @@ int AppearanceController::reusableCellCount(int type) const {
 void AppearanceController::fillCellForRow(HighlightCell* cell, int row) {
   if (row == k_darkModeRow) {
     SwitchCell* switchCell = static_cast<SwitchCell*>(cell);
-    switchCell->label()->setMessage(I18n::Message::DarkMode);
+    switchCell->label()->setMessage(I18n::Message::SettingsDarkMode);
     switchCell->accessory()->setState(SharedGlobalPrefs().theme() ==
                                       Theme::Dark);
     return;
@@ -95,7 +95,7 @@ void AppearanceController::fillCellForRow(HighlightCell* cell, int row) {
 
   assert(row == k_accentColorRow);
   AccentCell* accentCell = static_cast<AccentCell*>(cell);
-  accentCell->label()->setMessage(I18n::Message::AccentColor);
+  accentCell->label()->setMessage(I18n::Message::SettingsAccentColor);
   char colorText[7];
   formatHexColor(colorText, SharedGlobalPrefs().accentColor());
   if (!accentCell->textField()->isEditing()) {

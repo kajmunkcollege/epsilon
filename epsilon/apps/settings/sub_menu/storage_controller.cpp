@@ -75,7 +75,7 @@ StorageController::StorageController(Responder* parentResponder)
 }
 
 const char* StorageController::title() const {
-  return I18n::translate(I18n::Message::StorageMenu);
+  return I18n::translate(I18n::Message::SettingsStorageMenu);
 }
 
 void StorageController::viewWillAppear() {
@@ -98,7 +98,8 @@ KDCoordinate StorageController::nonMemoizedRowHeight(int row) {
 void StorageController::fillCellForRow(HighlightCell* cell, int row) {
   assert(row >= 0 && row < k_numberOfRows);
   constexpr I18n::Message k_labels[k_numberOfRows] = {
-      I18n::Message::StorageUsage, I18n::Message::ExternalAppsUsage};
+      I18n::Message::SettingsStorageUsage,
+      I18n::Message::SettingsExternalAppsUsage};
   Cell* myCell = static_cast<Cell*>(cell);
   myCell->label()->setMessage(k_labels[row]);
   myCell->subLabel()->setText(m_texts[row]);

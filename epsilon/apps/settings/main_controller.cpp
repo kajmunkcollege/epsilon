@@ -47,7 +47,7 @@ constexpr MessageTree
         MessageTree(I18n::Message::SoftwareVersion),
         MessageTree(I18n::Message::SerialNumber),
         MessageTree(I18n::Message::FccId),
-        MessageTree(I18n::Message::StorageMenu),
+        MessageTree(I18n::Message::SettingsStorageMenu),
 #if TERMS_OF_USE
         MessageTree(I18n::Message::TermsOfUse),
 #endif
@@ -336,7 +336,7 @@ ViewController* MainController::subControllerForCell(
     case I18n::Message::Language:
     case I18n::Message::Country:
   return &m_localizationController;
-    case I18n::Message::Appearance:
+    case I18n::Message::SettingsAppearance:
   return &m_appearanceController;
     case I18n::Message::ExamMode:
       return &m_examModeController;
