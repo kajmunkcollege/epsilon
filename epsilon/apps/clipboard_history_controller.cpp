@@ -53,7 +53,11 @@ void ClipboardHistoryController::fillCellForRow(Escher::HighlightCell* cell,
                                 ? I18n::translate(I18n::Message::ClipboardEmpty)
                                 : clipboard->historyTextAtIndex(row - 1));
   historyCell->label()->setText(text);
-  historyCell->label()->setFont(KDFont::Size::Small);
+  historyCell->label()->setFont(row == 0 ? KDFont::Size::Large
+                                        : KDFont::Size::Small);
+  historyCell->label()->setAlignment(
+      row == 0 ? KDGlyph::k_alignCenter : KDGlyph::k_alignLeft,
+      KDGlyph::k_alignCenter);
 }
 
 bool ClipboardHistoryController::canSelectCellAtRow(int row) {
@@ -62,7 +66,8 @@ bool ClipboardHistoryController::canSelectCellAtRow(int row) {
 
 KDCoordinate ClipboardHistoryController::nonMemoizedRowHeight(int row) {
   HistoryCell tempCell;
-  tempCell.label()->setFont(KDFont::Size::Small);
+  tempCell.label()->setFont(row == 0 ? KDFont::Size::Large
+                                     : KDFont::Size::Small);
   return protectedNonMemoizedRowHeight(&tempCell, row);
 }
 
