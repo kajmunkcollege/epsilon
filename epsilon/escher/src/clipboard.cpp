@@ -98,6 +98,7 @@ void Clipboard::reset() {
   strlcpy(m_textBuffer, "", 1);
   storeEmptyTree();
   m_historyCount = 0;
+  memset(m_historyTreeSizes, 0, sizeof(m_historyTreeSizes));
   m_bufferState = Updated;
   /* As we do not want to empty the user's computer's clipboard when entering
    * exam mode, we do not reset Ion::Clipboard. */
