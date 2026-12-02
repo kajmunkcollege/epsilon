@@ -6,6 +6,10 @@
 #include <escher/metric.h>
 #include <ion/clipboard.h>
 
+namespace {
+constexpr KDMargins k_clipboardHistoryMargins = {20, 20, 20, 40};
+}
+
 ClipboardHistoryController::ClipboardHistoryController()
     : StackViewController::Custom<1>(
           nullptr, &m_listController, Escher::StackView::Style::PurpleWhite),
@@ -16,7 +20,7 @@ void ClipboardHistoryController::open() {
   m_listController.prepare();
   Escher::App::app()->displayModalViewController(
       this, KDGlyph::k_alignCenter, KDGlyph::k_alignCenter,
-      Escher::Metric::PopUpMargins);
+      k_clipboardHistoryMargins);
   if (Escher::Clipboard::SharedClipboard()->historyCount() > 0) {
     m_listController.selectableListView()->selectCell(0);
   }
@@ -32,7 +36,7 @@ const char* ClipboardHistoryController::ListController::title() const {
 
 void ClipboardHistoryController::ListController::prepare() {
   m_selectableListView.setSize(
-      KDSize(Ion::Display::Width - Escher::Metric::PopUpMargins.width(), 0));
+      KDSize(Ion::Display::Width - k_clipboardHistoryMargins.width(), 0));
   m_selectableListView.resetMargins();
   m_selectableListView.hideScrollBars();
   m_selectableListView.reloadData(false);
@@ -60,13 +64,17 @@ void ClipboardHistoryController::ListController::fillCellForRow(
     Escher::HighlightCell* cell, int row) {
   HistoryCell* historyCell = static_cast<HistoryCell*>(cell);
   Escher::Clipboard* clipboard = Escher::Clipboard::SharedClipboard();
-  const char* text = clipboard->historyCount() == 0
-                         ? I18n::translate(I18n::Message::ClipboardEmpty)
-                         : clipboard->historyTextAtIndex(row);
-  historyCell->label()->setText(text);
-  historyCell->label()->setFont(KDFont::Size::Small);
+  Poincare::Layout layout =
+      clipboard->historyCount() == 0
+          ? Poincare::Layout::String(
+                I18n::translate(I18n::Message::ClipboardEmpty))
+          : clipboard->historyLayoutAtIndex(row);
+  historyCell->label()->setLayout(layout);
+  historyCell->label()->setFont(KDFont::Size::Large);
   historyCell->label()->setAlignment(KDGlyph::k_alignLeft,
                                      KDGlyph::k_alignCenter);
+  historyCell->label()->setHorizontalMargin(
+      Escher::Metric::LayoutViewMargin);
 }
 
 bool ClipboardHistoryController::ListController::canSelectCellAtRow(int row) {
@@ -76,7 +84,10 @@ bool ClipboardHistoryController::ListController::canSelectCellAtRow(int row) {
 KDCoordinate ClipboardHistoryController::ListController::nonMemoizedRowHeight(
     int row) {
   HistoryCell tempCell;
-  tempCell.label()->setFont(KDFont::Size::Small);
+  tempCell.label()->setFont(KDFont::Size::Large);
+  tempCell.label()->setAlignment(KDGlyph::k_alignLeft,
+                                 KDGlyph::k_alignCenter);
+  tempCell.label()->setHorizontalMargin(Escher::Metric::LayoutViewMargin);
   return protectedNonMemoizedRowHeight(&tempCell, row);
 }
 

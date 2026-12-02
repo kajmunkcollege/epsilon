@@ -17,6 +17,7 @@ class Clipboard {
   constexpr static int k_maxNumberOfHistoryItems = 8;
   int historyCount() const { return m_historyCount; }
   const char* historyTextAtIndex(int index) const;
+  Poincare::Layout historyLayoutAtIndex(int index) const;
   void restoreHistoryItem(int index);
 
  protected:
@@ -39,8 +40,12 @@ class Clipboard {
 
  private:
   void storeEmptyTree();
-  void addHistoryItem(const char* text);
+  void addHistoryItem(const char* text, const char* layoutTree = nullptr,
+                      size_t layoutTreeSize = 0);
   char m_history[k_maxNumberOfHistoryItems][k_bufferSize] = {};
+  size_t m_historyTreeSizes[k_maxNumberOfHistoryItems] = {};
+  alignas(4) char
+      m_historyTrees[k_maxNumberOfHistoryItems][k_bufferSize] = {};
   int m_historyCount = 0;
   BufferState m_bufferState = Updated;
 };

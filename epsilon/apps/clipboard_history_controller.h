@@ -2,7 +2,7 @@
 
 #include <escher/clipboard.h>
 #include <escher/menu_cell.h>
-#include <escher/pointer_text_view.h>
+#include <escher/layout_view.h>
 #include <escher/selectable_list_view_controller.h>
 #include <escher/stack_view_controller.h>
 
@@ -31,7 +31,7 @@ class ClipboardHistoryController
    private:
     constexpr static int k_numberOfCells =
         Escher::Clipboard::k_maxNumberOfHistoryItems;
-    using HistoryCell = Escher::MenuCell<Escher::PointerTextView>;
+    using HistoryCell = Escher::MenuCell<Escher::LayoutView>;
     HistoryCell m_cells[k_numberOfCells];
   };
 
