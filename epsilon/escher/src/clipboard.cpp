@@ -145,6 +145,8 @@ void Clipboard::restoreHistoryItem(int index) {
   }
   storeText(text);
   if (treeSize > 0) {
+    memcpy(m_treeBuffer, tree, treeSize);
+    m_bufferState = Updated;
     memcpy(m_historyTrees[0], tree, treeSize);
     m_historyTreeSizes[0] = treeSize;
   }
