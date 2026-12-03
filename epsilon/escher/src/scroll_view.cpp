@@ -9,6 +9,19 @@ extern "C" {
 
 namespace Escher {
 
+bool ScrollView::s_animationsEnabled = false;
+ScrollView::AnimationRedrawCallback ScrollView::s_animationRedrawCallback =
+    nullptr;
+
+void ScrollView::setAnimationsEnabled(bool enabled) {
+  s_animationsEnabled = enabled;
+}
+
+void ScrollView::setAnimationRedrawCallback(
+    AnimationRedrawCallback callback) {
+  s_animationRedrawCallback = callback;
+}
+
 ScrollView::ScrollView(View* contentView, ScrollViewDataSource* dataSource,
                        Escher::ScrollViewDelegate* scrollViewDelegate)
     : View(),
@@ -179,9 +192,33 @@ void ScrollView::layoutSubviews(bool force) {
   }
 }
 
+bool ScrollView::applyContentOffset(KDPoint offset) {
+  if (!m_dataSource->setOffset(offset)) {
+    return false;
+  }
+  layoutSubviews();
+  return true;
+}
+
 void ScrollView::setContentOffset(KDPoint offset) {
-  if (m_dataSource->setOffset(offset)) {
-    layoutSubviews();
+  KDPoint start = contentOffset();
+  if (!s_animationsEnabled || !s_animationRedrawCallback || start == offset) {
+    applyContentOffset(offset);
+    return;
+  }
+
+  constexpr int k_animationFrames = 8;
+  for (int frame = 1; frame <= k_animationFrames; frame++) {
+    float progress = static_cast<float>(frame) / k_animationFrames;
+    float easedProgress = progress * progress * (3.f - 2.f * progress);
+    KDPoint frameOffset(
+        static_cast<KDCoordinate>(
+            start.x() + (offset.x() - start.x()) * easedProgress + 0.5f),
+        static_cast<KDCoordinate>(
+            start.y() + (offset.y() - start.y()) * easedProgress + 0.5f));
+    if (applyContentOffset(frameOffset)) {
+      s_animationRedrawCallback();
+    }
   }
 }
 

@@ -1,41 +1,13 @@
 #include "clipboard_history_controller.h"
 
-#include <apps/apps_container.h>
-#include <apps/global_preferences.h>
 #include <apps/i18n.h>
 #include <assert.h>
-#include <cmath>
 #include <escher/app.h>
 #include <escher/metric.h>
 #include <ion/clipboard.h>
 
 namespace {
 constexpr KDMargins k_clipboardHistoryMargins = {12, 20, 12, 40};
-}
-
-bool ClipboardHistoryController::AnimatedSelectableListView::handleEvent(
-    Ion::Events::Event event) {
-  KDPoint start = contentOffset();
-  bool handled = SelectableListView::handleEvent(event);
-  KDPoint target = contentOffset();
-  if (!handled || !event.isMoveEvent() || start == target ||
-      !SharedGlobalPrefs().animationsEnabled()) {
-    return handled;
-  }
-  constexpr int k_animationFrames = 8;
-  setContentOffset(start);
-  for (int frame = 1; frame <= k_animationFrames; frame++) {
-    float progress = static_cast<float>(frame) / k_animationFrames;
-    float easedProgress = progress * progress * (3.f - 2.f * progress);
-    KDPoint offset(
-        static_cast<KDCoordinate>(std::lround(
-            start.x() + (target.x() - start.x()) * easedProgress)),
-        static_cast<KDCoordinate>(std::lround(
-            start.y() + (target.y() - start.y()) * easedProgress)));
-    setContentOffset(offset);
-    AppsContainer::sharedAppsContainer()->redrawWindow();
-  }
-  return handled;
 }
 
 ClipboardHistoryController::ClipboardHistoryController()

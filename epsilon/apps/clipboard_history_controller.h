@@ -5,7 +5,6 @@
 #include <escher/layout_view.h>
 #include <escher/selectable_list_view_controller.h>
 #include <escher/stack_view_controller.h>
-#include <ion/events.h>
 
 class ClipboardHistoryController
     : public Escher::StackViewController::Custom<1> {
@@ -14,16 +13,9 @@ class ClipboardHistoryController
   void open();
 
  private:
-  class AnimatedSelectableListView : public Escher::SelectableListView {
-   public:
-    using Escher::SelectableListView::SelectableListView;
-    bool handleEvent(Ion::Events::Event event) override;
-  };
-
   class ListController
       : public Escher::SelectableListViewController<
-            Escher::StandardMemoizedListViewDataSource,
-            AnimatedSelectableListView> {
+            Escher::StandardMemoizedListViewDataSource> {
    public:
     explicit ListController(Escher::Responder* parentResponder);
     const char* title() const override;

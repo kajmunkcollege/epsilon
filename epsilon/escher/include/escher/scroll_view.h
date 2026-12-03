@@ -102,6 +102,10 @@ class ScrollView : public View {
   }
   ThemeComponent backgroundColor() const { return m_backgroundColor; }
 
+  using AnimationRedrawCallback = void (*)();
+  static void setAnimationsEnabled(bool enabled);
+  static void setAnimationRedrawCallback(AnimationRedrawCallback callback);
+
   void setContentOffset(KDPoint offset);
   KDPoint contentOffset() const { return m_dataSource->offset(); }
   void resetScroll() { setContentOffset(KDPointZero); }
@@ -155,6 +159,7 @@ class ScrollView : public View {
     const ScrollView* m_scrollView;
   };
 
+  bool applyContentOffset(KDPoint offset);
   KDRect layoutDecorator(bool force);
   KDRect visibleContentRect();
   KDRect visibleRectInBounds() {
@@ -173,6 +178,9 @@ class ScrollView : public View {
   mutable KDCoordinate m_excessHeight;
 
   ThemeComponent m_backgroundColor;
+
+  static bool s_animationsEnabled;
+  static AnimationRedrawCallback s_animationRedrawCallback;
 };
 
 }  // namespace Escher
