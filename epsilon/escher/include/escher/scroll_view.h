@@ -26,7 +26,7 @@ class ScrollView : public View {
  public:
   ScrollView(View* contentView, ScrollViewDataSource* dataSource,
              Escher::ScrollViewDelegate* scrollViewDelegate = nullptr);
-  ~ScrollView() override;
+  ~ScrollView();
 
   constexpr static int k_animationTickDuration = 50;
   constexpr static int k_animationFrameCount = 5;
