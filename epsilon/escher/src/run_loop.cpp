@@ -1,5 +1,6 @@
 #include <assert.h>
 #include <escher/run_loop.h>
+#include <escher/scroll_view.h>
 #include <kandinsky/font.h>
 #if ION_LOG_EVENTS_NAME
 #include <ion/console.h>
@@ -8,7 +9,8 @@
 
 namespace Escher {
 
-RunLoop::RunLoop() : m_time(0), m_breakAllLoops(false) {}
+RunLoop::RunLoop()
+    : m_time(0), m_animationTime(0), m_breakAllLoops(false) {}
 
 int RunLoop::numberOfTimers() { return 0; }
 
@@ -35,7 +37,9 @@ bool RunLoop::step() {
   listenToExternalEvents();
 
   // Fetch the event, if any
-  int eventDuration = Timer::TickDuration;
+  int eventDuration = ScrollView::animationIsActive()
+                          ? ScrollView::k_animationTickDuration
+                          : Timer::TickDuration;
   int timeout = eventDuration;
 
   Ion::Events::Event event = Ion::Events::getEvent(&timeout);
@@ -51,6 +55,18 @@ bool RunLoop::step() {
    * of happened. In other words, getEvent is a blocking call with a timeout. */
 
   m_time += eventDuration;
+
+  if (ScrollView::animationIsActive()) {
+    m_animationTime += eventDuration;
+    if (m_animationTime >= ScrollView::k_animationTickDuration) {
+      m_animationTime -= ScrollView::k_animationTickDuration;
+      if (ScrollView::animate()) {
+        dispatchEvent(Ion::Events::TimerFire);
+      }
+    }
+  } else {
+    m_animationTime = 0;
+  }
 
   if (m_time >= Timer::TickDuration) {
     m_time -= Timer::TickDuration;

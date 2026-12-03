@@ -26,6 +26,14 @@ class ScrollView : public View {
  public:
   ScrollView(View* contentView, ScrollViewDataSource* dataSource,
              Escher::ScrollViewDelegate* scrollViewDelegate = nullptr);
+  ~ScrollView() override;
+
+  constexpr static int k_animationTickDuration = 50;
+  constexpr static int k_animationFrameCount = 5;
+  static void setAnimationsEnabled(bool enabled);
+  static bool animationIsActive();
+  static bool animate();
+
   KDSize contentSizeWithMargins() const;
   KDSize minimalSizeForOptimalDisplay() const override;
 
@@ -155,6 +163,8 @@ class ScrollView : public View {
     const ScrollView* m_scrollView;
   };
 
+  void cancelAnimation();
+  bool setContentOffsetImmediately(KDPoint offset);
   KDRect layoutDecorator(bool force);
   KDRect visibleContentRect();
   KDRect visibleRectInBounds() {
@@ -174,6 +184,12 @@ class ScrollView : public View {
 
   ThemeComponent m_backgroundColor;
 
+  KDPoint m_animationStartOffset;
+  KDPoint m_animationTargetOffset;
+  int m_animationFrame;
+
+  static bool s_animationsEnabled;
+  static ScrollView* s_animatingScrollView;
 };
 
 }  // namespace Escher

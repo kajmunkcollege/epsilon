@@ -9,6 +9,53 @@ extern "C" {
 
 namespace Escher {
 
+bool ScrollView::s_animationsEnabled = false;
+ScrollView* ScrollView::s_animatingScrollView = nullptr;
+
+void ScrollView::setAnimationsEnabled(bool enabled) {
+  s_animationsEnabled = enabled;
+  if (!enabled && s_animatingScrollView) {
+    ScrollView* view = s_animatingScrollView;
+    KDPoint target = view->m_animationTargetOffset;
+    view->cancelAnimation();
+    view->setContentOffsetImmediately(target);
+  }
+}
+
+bool ScrollView::animationIsActive() {
+  return s_animatingScrollView != nullptr;
+}
+
+bool ScrollView::animate() {
+  ScrollView* view = s_animatingScrollView;
+  if (view == nullptr) {
+    return false;
+  }
+  view->m_animationFrame++;
+  float progress =
+      static_cast<float>(view->m_animationFrame) / k_animationFrameCount;
+  float easedProgress = progress * progress * (3.f - 2.f * progress);
+  KDPoint offset;
+  if (view->m_animationFrame >= k_animationFrameCount) {
+    offset = view->m_animationTargetOffset;
+  } else {
+    KDPoint difference = view->m_animationTargetOffset.translatedBy(
+        view->m_animationStartOffset.opposite());
+    offset = KDPoint(
+        static_cast<KDCoordinate>(
+            view->m_animationStartOffset.x() +
+            difference.x() * easedProgress + 0.5f),
+        static_cast<KDCoordinate>(
+            view->m_animationStartOffset.y() +
+            difference.y() * easedProgress + 0.5f));
+  }
+  bool didChange = view->setContentOffsetImmediately(offset);
+  if (view->m_animationFrame >= k_animationFrameCount) {
+    view->cancelAnimation();
+  }
+  return didChange;
+}
+
 ScrollView::ScrollView(View* contentView, ScrollViewDataSource* dataSource,
                        Escher::ScrollViewDelegate* scrollViewDelegate)
     : View(),
@@ -19,8 +66,28 @@ ScrollView::ScrollView(View* contentView, ScrollViewDataSource* dataSource,
       m_margins(),
       m_excessWidth(0),
       m_excessHeight(0),
-      m_backgroundColor(ThemeComponent::WallScreen) {
+      m_backgroundColor(ThemeComponent::WallScreen),
+      m_animationStartOffset(KDPointZero),
+      m_animationTargetOffset(KDPointZero),
+      m_animationFrame(0) {
   assert(m_dataSource != nullptr);
+}
+
+ScrollView::~ScrollView() { cancelAnimation(); }
+
+void ScrollView::cancelAnimation() {
+  if (s_animatingScrollView == this) {
+    s_animatingScrollView = nullptr;
+  }
+  m_animationFrame = 0;
+}
+
+bool ScrollView::setContentOffsetImmediately(KDPoint offset) {
+  if (m_dataSource->setOffset(offset)) {
+    layoutSubviews();
+    return true;
+  }
+  return false;
 }
 
 KDSize ScrollView::contentSizeWithMargins() const {
@@ -180,9 +247,26 @@ void ScrollView::layoutSubviews(bool force) {
 }
 
 void ScrollView::setContentOffset(KDPoint offset) {
-  if (m_dataSource->setOffset(offset)) {
-    layoutSubviews();
+  KDPoint start = contentOffset();
+  if (!s_animationsEnabled || bounds().isEmpty() || start == offset) {
+    cancelAnimation();
+    setContentOffsetImmediately(offset);
+    return;
   }
+  KDPoint difference = offset.translatedBy(start.opposite());
+  if ((difference.x() >= -2 && difference.x() <= 2) &&
+      (difference.y() >= -2 && difference.y() <= 2)) {
+    cancelAnimation();
+    setContentOffsetImmediately(offset);
+    return;
+  }
+  if (s_animatingScrollView && s_animatingScrollView != this) {
+    s_animatingScrollView->cancelAnimation();
+  }
+  m_animationStartOffset = start;
+  m_animationTargetOffset = offset;
+  m_animationFrame = 0;
+  s_animatingScrollView = this;
 }
 
 KDRect ScrollView::layoutDecorator(bool force) {

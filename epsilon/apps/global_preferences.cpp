@@ -6,6 +6,8 @@ GlobalPreferences GlobalPreferences::GlobalPreferencesInstance;
 GlobalPreferences::GlobalPreferencesData* GlobalPreferences::s_data = nullptr;
 GlobalPreferences::AppearancePreferencesData*
     GlobalPreferences::s_appearanceData = nullptr;
+GlobalPreferences::AnimationsPreferencesData*
+    GlobalPreferences::s_animationsData = nullptr;
 
 void GlobalPreferences::Init() {
   Ion::Storage::FileSystem::sharedFileSystem
@@ -20,6 +22,14 @@ void GlobalPreferences::Init() {
   }
   s_appearanceData = Ion::Storage::FileSystem::sharedFileSystem
                          ->findSystemRecord<AppearancePreferencesData>();
+  if (!Ion::Storage::FileSystem::sharedFileSystem->hasRecord(
+          Ion::Storage::Record(AnimationsPreferencesData::k_recordName,
+                               Ion::Storage::systemExtension))) {
+    Ion::Storage::FileSystem::sharedFileSystem
+        ->initSystemRecord<AnimationsPreferencesData>();
+  }
+  s_animationsData = Ion::Storage::FileSystem::sharedFileSystem
+                         ->findSystemRecord<AnimationsPreferencesData>();
 }
 
 GlobalPreferences* GlobalPreferences::SharedGlobalPreferences() {

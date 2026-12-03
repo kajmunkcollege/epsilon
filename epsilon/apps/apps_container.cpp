@@ -1,6 +1,7 @@
 #include "apps_container.h"
 
 #include <escher/clipboard.h>
+#include <escher/scroll_view.h>
 #include <ion.h>
 #include <omg/unreachable.h>
 #include <poincare/circuit_breaker_checkpoint.h>
@@ -369,6 +370,7 @@ bool AppsContainer::updateBatteryState() {
 }
 
 void AppsContainer::refreshPreferences() {
+  ScrollView::setAnimationsEnabled(SharedGlobalPrefs().animationsEnabled());
   m_backlightDimmingTimer.setNewTimeout(SharedGlobalPrefs().dimmingTime());
   m_window.refreshPreferences();
 }
