@@ -1,7 +1,6 @@
 #include "apps_container.h"
 
 #include <escher/clipboard.h>
-#include <escher/scroll_view.h>
 #include <ion.h>
 #include <omg/unreachable.h>
 #include <poincare/circuit_breaker_checkpoint.h>
@@ -43,12 +42,6 @@ AppsContainer::AppsContainer()
 #endif
 {
   m_emptyBatteryWindow.setAbsoluteFrame(Ion::Display::Rect);
-  Escher::ScrollView::setAnimationRedrawCallback([]() {
-    AppsContainer* container = AppsContainer::sharedAppsContainer();
-    if (container) {
-      container->redrawWindow();
-    }
-  });
   Ion::Storage::FileSystem::sharedFileSystem->setDelegate(this);
   Shared::RecordRestrictiveExtensions::
       registerRestrictiveExtensionsToSharedStorage();
@@ -156,8 +149,6 @@ void AppsContainer::didSuspend() {
 }
 
 bool AppsContainer::dispatchEvent(Ion::Events::Event event) {
-  Escher::ScrollView::setAnimationsEnabled(
-      SharedGlobalPrefs().animationsEnabled());
   bool alphaLockWantsRedraw = updateAlphaLock();
   if (event == Ion::Events::USBEnumeration || event == Ion::Events::USBPlug ||
       event == Ion::Events::BatteryCharging) {
@@ -378,8 +369,6 @@ bool AppsContainer::updateBatteryState() {
 }
 
 void AppsContainer::refreshPreferences() {
-  Escher::ScrollView::setAnimationsEnabled(
-      SharedGlobalPrefs().animationsEnabled());
   m_backlightDimmingTimer.setNewTimeout(SharedGlobalPrefs().dimmingTime());
   m_window.refreshPreferences();
 }
