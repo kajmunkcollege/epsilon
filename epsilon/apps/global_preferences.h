@@ -148,13 +148,6 @@ class GlobalPreferences : public Escher::LayoutPreferences::Interface,
   void setShowPopUp(bool showPopUp) {
     s_data->m_combinedPreferences.showPopUp = showPopUp;
   }
-  bool animationsEnabled() const {
-    return !s_data->m_combinedPreferences.disableAnimations;
-  }
-  void setAnimationsEnabled(bool enabled) {
-    s_data->m_combinedPreferences.disableAnimations = !enabled;
-  }
-
   constexpr static int NumberOfBrightnessStates = 12;
   int brightnessLevel() const { return s_data->m_brightnessLevel; }
   void setBrightnessLevel(int brightnessLevel);
@@ -233,7 +226,6 @@ class GlobalPreferences : public Escher::LayoutPreferences::Interface,
       Ion::Backlight::MaxBrightness;
   constexpr static I18n::Language k_defaultLanguage = I18n::Language::EN;  //
   constexpr static bool k_defaultShowPopUp = true;
-  constexpr static bool k_defaultAnimationsEnabled = true;
   constexpr static KDFont::Size k_defaultFont = KDFont::Size::Large;       //
   constexpr static EditionMode k_defaultEditionMode = EditionMode::Edition2D;
 
@@ -257,18 +249,16 @@ class GlobalPreferences : public Escher::LayoutPreferences::Interface,
                 "I18n::NumberOfCountries is not superior to 0");
 
   CODE_GUARD(
-      combined_preferences, 3481809919,  //
+      combined_preferences, 1870460707,  //
       struct __attribute__((packed)) CombinedPreferences {
         bool showPopUp : 1;
         KDFont::Size font : 1;
         EditionMode editionMode : 1;
-        bool disableAnimations : 1;
-        uint8_t padding : OMG::BitHelper::numberOfBitsIn<uint8_t>() - 4;
+        uint8_t padding : OMG::BitHelper::numberOfBitsIn<uint8_t>() - 3;
         bool operator==(const CombinedPreferences&) const = default;
       };)
   constexpr static CombinedPreferences k_defaultCombinedPreferences = {
-      k_defaultShowPopUp, k_defaultFont, k_defaultEditionMode,
-      !k_defaultAnimationsEnabled, 0};
+      k_defaultShowPopUp, k_defaultFont, k_defaultEditionMode, 0};
 
   /* Instead of storing [GlobalPreferences] to the Storage, we use a smaller
    * struct [GlobalPreferencesData], this is because [m_version] field need to

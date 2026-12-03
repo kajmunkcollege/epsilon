@@ -67,9 +67,8 @@ class MainController : public Escher::SelectableListViewController<
   constexpr static int k_brightnessCellType = 1;
   constexpr static int k_popUpCellType = 2;
   constexpr static int k_resetCellType = 3;
-  constexpr static int k_animationsCellType = 4;
   // Model index
-  constexpr static int k_indexOfExamModeCell = 12;
+  constexpr static int k_indexOfExamModeCell = 11;
   // Max number of visible cells
   constexpr static int k_numberOfSimpleChevronCells =
       Escher::Metric::MinimalNumberOfScrollableRowsToFillDisplayHeight(
@@ -86,9 +85,6 @@ class MainController : public Escher::SelectableListViewController<
   Escher::MenuCell<Escher::MessageTextView, Escher::EmptyCellWidget,
                    Escher::SwitchView>
       m_popUpCell;
-  Escher::MenuCell<Escher::MessageTextView, Escher::EmptyCellWidget,
-                   Escher::SwitchView>
-      m_animationsCell;
   Escher::ButtonCell m_resetButton;
   PreferencesController m_preferencesController;
   DisplayModeController m_displayModeController;
