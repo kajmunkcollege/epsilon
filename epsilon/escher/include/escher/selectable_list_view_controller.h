@@ -23,7 +23,7 @@ class SelectableViewController : public ViewController,
   void centerTable(KDCoordinate availableHeight);
 };
 
-template <typename DataSource>
+template <typename DataSource, typename ListView = SelectableListView>
 class SelectableListViewController : public SelectableViewController,
                                      public DataSource {
  public:
@@ -37,7 +37,7 @@ class SelectableListViewController : public SelectableViewController,
   SelectableListView* selectableListView() { return &m_selectableListView; }
 
  protected:
-  SelectableListView m_selectableListView;
+  ListView m_selectableListView;
   void handleResponderChainEvent(
       Responder::ResponderChainEvent event) override {
     if (event.type == ResponderChainEventType::HasBecomeFirst) {
