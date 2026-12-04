@@ -131,6 +131,8 @@ void TableView::ContentView::drawSeparators(KDContext* ctx,
 }
 
 void TableView::ContentView::drawRect(KDContext* ctx, KDRect rect) const {
+  // Clear pixels left behind by cells that are no longer in the visible range.
+  ctx->fillRect(rect, ColorPicker::Resolve(m_tableView->backgroundColor()));
   drawSeparators(ctx, SeparatorType::Column);
   drawSeparators(ctx, SeparatorType::Row);
 }
