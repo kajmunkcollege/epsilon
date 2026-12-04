@@ -1,5 +1,6 @@
 #pragma once
 
+#include <escher/metric.h>
 #include <escher/regular_table_view_data_source.h>
 #include <escher/selectable_table_view.h>
 #include <escher/selectable_table_view_data_source.h>
@@ -92,9 +93,14 @@ class Controller : public Escher::ViewController,
   constexpr static KDCoordinate k_bottomMargin = 14;
   constexpr static KDCoordinate k_indicatorMargin = 61;
   constexpr static int k_numberOfColumns = 3;
-  constexpr static int k_numberOfReusableCells = 6;
   constexpr static int k_cellHeight = 104;
   constexpr static int k_cellWidth = 104;
+  // Account for partially visible rows while the scroll animation is running.
+  constexpr static int k_numberOfReusableRows =
+      Escher::Metric::MinimalNumberOfScrollableRowsToFillDisplayHeight(
+          k_cellHeight, k_bottomMargin);
+  constexpr static int k_numberOfReusableCells =
+      k_numberOfReusableRows * k_numberOfColumns;
   ContentView m_view;
   AppCell m_reusableCells[k_numberOfReusableCells];
 };
