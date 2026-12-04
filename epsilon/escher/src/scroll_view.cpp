@@ -35,7 +35,7 @@ bool ScrollView::animate() {
   float progress =
       static_cast<float>(view->m_animationFrame) / k_animationFrameCount;
   float easedProgress = progress * progress * (3.f - 2.f * progress);
-  KDPoint offset;
+  KDPoint offset = KDPointZero;
   if (view->m_animationFrame >= k_animationFrameCount) {
     offset = view->m_animationTargetOffset;
   } else {
