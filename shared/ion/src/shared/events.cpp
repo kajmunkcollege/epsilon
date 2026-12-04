@@ -88,8 +88,9 @@ Event State::privateSharedGetEvent(int* timeout) {
   // Scroll slower in scandium since the screen is smaller
   constexpr int delayBetweenRepeat = 100;
 #endif
-  assert(*timeout > delayBeforeRepeat);
-  assert(*timeout > delayBetweenRepeat);
+  // Scroll animations use short event-loop timeouts. Repeat delays are
+  // handled below and do not require a longer event timeout.
+  assert(*timeout > 0);
 
   int startTime = Ion::Timing::millis();
   while (true) {
@@ -173,20 +174,23 @@ Event State::privateSharedGetEvent(int* timeout) {
       continue;
     }
 
-    if (*timeout == 0) {
-      SharedModifierState->resetLongPress();
-      return None;
-    }
-
     int elapsedTime = Ion::Timing::millis() - startTime;
 
     /* At this point, we know that keysSeenTransitioningFromUpToDown has
-     * always been zero. In other words, no new key has been pressed. */
-    if (elapsedTime >= delayForRepeat) {
-      assert(isRepeatableEvent);
+     * always been zero. In other words, no new key has been pressed.
+     *
+     * Check for a due key repeat before treating an expired short timeout as
+     * an idle event. This also handles the case where the repeat interval and
+     * the animation polling interval end at exactly the same time. */
+    if (isRepeatableEvent && elapsedTime >= delayForRepeat) {
       m_lastRepeatReturnTime = Ion::Timing::millis();
       SharedModifierState->incrementLongPress();
       return m_lastEvent;
+    }
+
+    if (*timeout == 0) {
+      SharedModifierState->resetLongPress();
+      return None;
     }
   }
 }
