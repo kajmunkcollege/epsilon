@@ -189,7 +189,11 @@ Event State::privateSharedGetEvent(int* timeout) {
     }
 
     if (*timeout == 0) {
-      SharedModifierState->resetLongPress();
+      // Keep the repeat state across short animation polling intervals while
+      // the key is still held. Reset it only after the key is released.
+      if (!isRepeatableEvent) {
+        SharedModifierState->resetLongPress();
+      }
       return None;
     }
   }
