@@ -26,7 +26,7 @@ FunctionListController::FunctionListController(Responder* parentResponder,
                        },
                        this),
                    ButtonCell::Style::EmbossedGray, KDFont::Size::Small,
-                   ThemeComponent::TextGrayVeryDark),
+                   ThemeComponent::TextDefault),
       m_valuesButton(this, I18n::Message::DisplayValues,
                      Invocation::Builder<FunctionListController>(
                          [](FunctionListController* list, void* sender) {

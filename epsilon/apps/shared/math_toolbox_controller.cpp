@@ -36,7 +36,7 @@ const ToolboxMessageTree* MathToolboxController::rootModel() const {
 bool MathToolboxController::handleEvent(Ion::Events::Event event) {
   const int rowIndex = selectedRow();
   if ((event == Ion::Events::OK || event == Ion::Events::EXE) &&
-      rowIndex < numberOfExtraCellsInCurrentMenu()) {
+      rowIndex >= 0 && rowIndex < numberOfExtraCellsInCurrentMenu()) {
     return selectExtraCell(rowIndex);
   }
   return Toolbox::handleEvent(event);
@@ -100,11 +100,19 @@ bool MathToolboxController::displayMessageTreeDisabledPopUp(
 
 void MathToolboxController::fillCellForRow(HighlightCell* cell, int row) {
   if (row < numberOfExtraCellsInCurrentMenu()) {
-    assert(m_extraCellsDataSource);
-    static_cast<LeafCell*>(cell)->label()->setLayout(
-        m_extraCellsDataSource->extraCellLayoutAtRow(row));
-    static_cast<LeafCell*>(cell)->subLabel()->setMessage(
-        I18n::Message::Default);
+    LeafCell* extraCell = static_cast<LeafCell*>(cell);
+    if (row == 0) {
+      extraCell->label()->setLayout(
+          Layout::String(I18n::translate(I18n::Message::ClipboardHistory)));
+      extraCell->label()->setTextColor(ThemeComponent::TextDefault);
+      extraCell->subLabel()->setMessage(
+          I18n::Message::ClipboardHistoryDescription);
+    } else {
+      assert(m_extraCellsDataSource);
+      extraCell->label()->setLayout(
+          m_extraCellsDataSource->extraCellLayoutAtRow(row - 1));
+      extraCell->subLabel()->setMessage(I18n::Message::Default);
+    }
     cell->reloadCell();
     return;
   }
@@ -208,8 +216,14 @@ bool MathToolboxController::selectLeaf(int selectedRow) {
 }
 
 bool MathToolboxController::selectExtraCell(int selectedRow) {
+  assert(selectedRow >= 0 && selectedRow < numberOfExtraCellsInCurrentMenu());
+  if (selectedRow == 0) {
+    App::app()->modalViewController()->dismissModal();
+    AppsContainer::sharedAppsContainer()->openClipboardHistory();
+    return true;
+  }
   assert(m_extraCellsDataSource);
-  Layout l = m_extraCellsDataSource->extraCellLayoutAtRow(selectedRow);
+  Layout l = m_extraCellsDataSource->extraCellLayoutAtRow(selectedRow - 1);
   App::app()->modalViewController()->dismissModal();
   sender()->handleEventWithLayout(l);
   return true;
@@ -289,9 +303,12 @@ int MathToolboxController::indexAfterFork(
 }
 
 int MathToolboxController::numberOfExtraCellsInCurrentMenu() const {
-  return (m_extraCellsDataSource && m_messageTreeModel == rootModel())
-             ? m_extraCellsDataSource->numberOfExtraCells()
-             : 0;
+  if (m_messageTreeModel != rootModel()) {
+    return 0;
+  }
+  return 1 + (m_extraCellsDataSource
+                  ? m_extraCellsDataSource->numberOfExtraCells()
+                  : 0);
 }
 
 }  // namespace Shared

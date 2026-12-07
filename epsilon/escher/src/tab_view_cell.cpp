@@ -38,7 +38,7 @@ void TabViewCell::drawRect(KDContext* ctx, KDRect rect) const {
   KDCoordinate width = bounds().width();
   // choose the background color
   ThemeComponent text =
-      m_active ? ThemeComponent::TextGrayVeryDark : ThemeComponent::TextWhite;
+      m_active ? ThemeComponent::TextDefault : ThemeComponent::TextWhite;
   ThemeComponent inactiveBackground = m_controller->tabBackgroundColor();
   ThemeComponent background =
       m_active ? ThemeComponent::DefaultBackground : inactiveBackground;

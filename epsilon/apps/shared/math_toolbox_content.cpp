@@ -870,8 +870,6 @@ extern constexpr ToolboxMessage logFork[] = {
         I18n::Message::BasedLogarithm)};
 
 constexpr ToolboxMessage menu[] = {
-    ToolboxMessageLeaf(I18n::Message::ClipboardHistory,
-                       I18n::Message::ClipboardHistoryDescription),
     ToolboxMessageMath(KRackL(KAbsL("x"_l)), I18n::Message::AbsoluteValue),
     ToolboxMessageMath(KRackL(KRootL("x"_l, "n"_l)), I18n::Message::NthRoot),
     ToolboxMessageNode(I18n::Message::BasedLogarithm, logFork, true),

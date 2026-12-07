@@ -7,12 +7,12 @@
 #include <ion/clipboard.h>
 
 namespace {
-constexpr KDMargins k_clipboardHistoryMargins = {20, 20, 26, 26};
+constexpr KDMargins k_clipboardHistoryMargins = {27, 27, 26, 26};
 }
 
 ClipboardHistoryController::ClipboardHistoryController()
     : StackViewController::Custom<1>(
-          nullptr, &m_listController, Escher::StackView::Style::PurpleWhite),
+          nullptr, &m_listController, Escher::StackView::Style::PurpleWhite, false),
       m_listController(this) {}
 
 void ClipboardHistoryController::open() {
@@ -36,7 +36,7 @@ const char* ClipboardHistoryController::ListController::title() const {
 
 void ClipboardHistoryController::ListController::prepare() {
   m_selectableListView.setSize(
-      KDSize(Ion::Display::Width - k_clipboardHistoryMargins.width(), 0));
+      KDSize(Ion::Display::Width - Escher::Metric::PopUpMargins.width(), 0));
   m_selectableListView.resetMargins();
   m_selectableListView.hideScrollBars();
   m_selectableListView.reloadData(false);
