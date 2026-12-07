@@ -260,6 +260,13 @@ void ScrollView::layoutSubviews(bool force) {
 }
 
 void ScrollView::setContentOffset(KDPoint offset) {
+  // Only one scroll view can animate at a time. Cancel an older animation
+  // before handling this request, including requests that will be applied
+  // immediately instead of starting a new animation.
+  if (s_animatingScrollView && s_animatingScrollView != this) {
+    s_animatingScrollView->cancelAnimation();
+  }
+
   KDPoint start = contentOffset();
   if (!s_animationsEnabled || bounds().isEmpty() || start == offset) {
     cancelAnimation();
@@ -290,9 +297,6 @@ void ScrollView::setContentOffset(KDPoint offset) {
     return;
   }
 
-  if (s_animatingScrollView && s_animatingScrollView != this) {
-    s_animatingScrollView->cancelAnimation();
-  }
   m_animationStartOffset = start;
   m_animationTargetOffset = offset;
   m_animationFrame = 0;
