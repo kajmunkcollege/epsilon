@@ -8,13 +8,18 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      # Installs the SDK, as described in epsilon/docs/build/README.md
+      # Use the official NumWorks ARM GCC 12.2 toolchain. This prevents setup.sh
+      # from downloading the much larger Debian ARM toolchain on every run.
+      - name: Install Arm toolchain
+        uses: numworks/setup-arm-toolchain@latest
+
+      # Installs the remaining SDK dependencies, as described in epsilon/docs/build/README.md
       - name: Install SDK
         run: |
           chmod +x tools/setup.sh
