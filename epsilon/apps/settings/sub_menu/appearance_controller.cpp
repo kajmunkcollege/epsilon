@@ -121,7 +121,7 @@ KDCoordinate AppearanceController::nonMemoizedRowHeight(int row) {
 
 bool AppearanceController::handleEvent(Ion::Events::Event event) {
   int index = selectedRow();
-  if (index < k_darkModeRow || index > k_animationsRow) {
+  if (index != k_animationsRow) {
     return GenericSubController::handleEvent(event);
   }
 
@@ -132,14 +132,8 @@ bool AppearanceController::handleEvent(Ion::Events::Event event) {
   }
 
   GlobalPreferences* prefs = GlobalPreferences::SharedGlobalPreferences();
-  if (index == k_darkModeRow) {
-    prefs->setTheme(prefs->theme() == Theme::Dark ? Theme::Light : Theme::Dark);
-    AppsContainer::sharedAppsContainer()->redrawWindow(true);
-  } else {
-    assert(index == k_animationsRow);
-    prefs->setAnimationsEnabled(!prefs->animationsEnabled());
-    ScrollView::setAnimationsEnabled(prefs->animationsEnabled());
-  }
+  prefs->setAnimationsEnabled(!prefs->animationsEnabled());
+  ScrollView::setAnimationsEnabled(prefs->animationsEnabled());
   m_selectableListView.reloadSelectedCell();
   return true;
 }
