@@ -7,7 +7,11 @@ namespace Escher {
 
 Toolbox::Toolbox(Responder* parentResponder, I18n::Message title)
     : NestedMenuController(parentResponder, title),
-      m_messageTreeModel(nullptr) {}
+      m_messageTreeModel(nullptr) {
+  // Keep the bottom edge visually closed when the last visible cell is
+  // clipped by the popup viewport.
+  view()->setBottomBorderVisible(true);
+}
 
 int Toolbox::numberOfRows() const {
   if (m_messageTreeModel == nullptr) {
