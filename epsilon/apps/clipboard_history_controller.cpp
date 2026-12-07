@@ -21,6 +21,10 @@ void ClipboardHistoryController::open() {
   Escher::App::app()->displayModalViewController(
       this, KDGlyph::k_alignCenter, KDGlyph::k_alignCenter,
       k_clipboardHistoryMargins);
+  // StackViewController sets its content view in viewWillAppear(), which runs
+  // after the initial modal layout. Recalculate the modal frame now that the
+  // list has been attached so the popup uses the list's actual content height.
+  Escher::App::app()->modalViewController()->reloadModal();
   if (Escher::Clipboard::SharedClipboard()->historyCount() > 0) {
     m_listController.selectableListView()->selectCell(0);
   }
