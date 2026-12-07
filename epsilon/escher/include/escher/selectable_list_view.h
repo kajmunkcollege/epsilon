@@ -35,6 +35,7 @@ class SelectableListView : public SelectableTableView {
   }
 
  protected:
+  bool keepAdjacentRowsVisible() const override { return true; }
   void handleResponderChainEvent(ResponderChainEvent event) override;
 
  private:
