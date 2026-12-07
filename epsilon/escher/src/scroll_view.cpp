@@ -9,6 +9,29 @@ extern "C" {
 #include <algorithm>
 
 namespace Escher {
+namespace {
+
+float cubicBezierComponent(float t, float firstControl, float secondControl) {
+  float oneMinusT = 1.f - t;
+  return 3.f * oneMinusT * oneMinusT * t * firstControl +
+         3.f * oneMinusT * t * t * secondControl + t * t * t;
+}
+
+float cubicBezierProgress(float progress) {
+  float lower = 0.f;
+  float upper = 1.f;
+  for (int i = 0; i < 12; i++) {
+    float t = (lower + upper) * 0.5f;
+    if (cubicBezierComponent(t, 0.f, 0.83f) < progress) {
+      lower = t;
+    } else {
+      upper = t;
+    }
+  }
+  return cubicBezierComponent((lower + upper) * 0.5f, 0.44f, 0.67f);
+}
+
+}  // namespace
 
 bool ScrollView::s_animationsEnabled = false;
 ScrollView* ScrollView::s_animatingScrollView = nullptr;
@@ -35,7 +58,7 @@ bool ScrollView::animate() {
   view->m_animationFrame++;
   float progress =
       static_cast<float>(view->m_animationFrame) / k_animationFrameCount;
-  float easedProgress = progress * progress * (3.f - 2.f * progress);
+  float easedProgress = cubicBezierProgress(progress);
   KDPoint offset = KDPointZero;
   if (view->m_animationFrame >= k_animationFrameCount) {
     offset = view->m_animationTargetOffset;

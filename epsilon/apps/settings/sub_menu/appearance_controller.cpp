@@ -3,6 +3,7 @@
 #include <apps/apps_container.h>
 #include <apps/global_preferences.h>
 #include <apps/i18n.h>
+#include <escher/scroll_view.h>
 #include <assert.h>
 #include <string.h>
 
@@ -67,29 +68,35 @@ const char* AppearanceController::title() const {
 
 int AppearanceController::typeAtRow(int row) const {
   assert(row >= 0 && row < k_numberOfRows);
-  return row == k_darkModeRow ? k_switchCellType : k_accentCellType;
+  return row == k_accentColorRow ? k_accentCellType : k_switchCellType;
 }
 
 HighlightCell* AppearanceController::reusableCell(int index, int type) {
-  assert(index == 0);
   if (type == k_switchCellType) {
-    return &m_darkModeCell;
+    assert(index >= 0 && index < 2);
+    return &m_switchCells[index];
   }
-  assert(type == k_accentCellType);
+  assert(type == k_accentCellType && index == 0);
   return &m_accentCell;
 }
 
 int AppearanceController::reusableCellCount(int type) const {
   assert(type == k_switchCellType || type == k_accentCellType);
-  return 1;
+  return type == k_switchCellType ? 2 : 1;
 }
 
 void AppearanceController::fillCellForRow(HighlightCell* cell, int row) {
-  if (row == k_darkModeRow) {
+  if (row == k_darkModeRow || row == k_animationsRow) {
     SwitchCell* switchCell = static_cast<SwitchCell*>(cell);
-    switchCell->label()->setMessage(I18n::Message::SettingsDarkMode);
-    switchCell->accessory()->setState(SharedGlobalPrefs().theme() ==
-                                      Theme::Dark);
+    if (row == k_darkModeRow) {
+      switchCell->label()->setMessage(I18n::Message::SettingsDarkMode);
+      switchCell->accessory()->setState(SharedGlobalPrefs().theme() ==
+                                        Theme::Dark);
+    } else {
+      switchCell->label()->setMessage(I18n::Message::SettingsAnimations);
+      switchCell->accessory()->setState(
+          SharedGlobalPrefs().animationsEnabled());
+    }
     return;
   }
 
@@ -104,12 +111,37 @@ void AppearanceController::fillCellForRow(HighlightCell* cell, int row) {
 }
 
 KDCoordinate AppearanceController::nonMemoizedRowHeight(int row) {
-  if (row == k_darkModeRow) {
-    SwitchCell tempCell;
+  if (row == k_accentColorRow) {
+    AccentCell tempCell;
     return protectedNonMemoizedRowHeight(&tempCell, row);
   }
-  AccentCell tempCell;
+  SwitchCell tempCell;
   return protectedNonMemoizedRowHeight(&tempCell, row);
+}
+
+bool AppearanceController::handleEvent(Ion::Events::Event event) {
+  int index = selectedRow();
+  if (index < k_darkModeRow || index > k_animationsRow) {
+    return GenericSubController::handleEvent(event);
+  }
+
+  AbstractMenuCell* cell =
+      static_cast<AbstractMenuCell*>(m_selectableListView.cell(index));
+  if (!cell || !cell->canBeActivatedByEvent(event)) {
+    return GenericSubController::handleEvent(event);
+  }
+
+  GlobalPreferences* prefs = GlobalPreferences::SharedGlobalPreferences();
+  if (index == k_darkModeRow) {
+    prefs->setTheme(prefs->theme() == Theme::Dark ? Theme::Light : Theme::Dark);
+    AppsContainer::sharedAppsContainer()->redrawWindow(true);
+  } else {
+    assert(index == k_animationsRow);
+    prefs->setAnimationsEnabled(!prefs->animationsEnabled());
+    ScrollView::setAnimationsEnabled(prefs->animationsEnabled());
+  }
+  m_selectableListView.reloadSelectedCell();
+  return true;
 }
 
 bool AppearanceController::textFieldDidFinishEditing(

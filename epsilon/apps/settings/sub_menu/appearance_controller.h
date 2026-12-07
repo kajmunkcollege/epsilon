@@ -17,6 +17,7 @@ class AppearanceController : public GenericSubController,
   const char* title() const override;
   bool textFieldDidFinishEditing(Escher::AbstractTextField* textField,
                                  Ion::Events::Event event) override;
+  bool handleEvent(Ion::Events::Event event) override;
   int numberOfRows() const override { return k_numberOfRows; }
   int typeAtRow(int row) const override;
   Escher::HighlightCell* reusableCell(int index, int type) override;
@@ -26,8 +27,9 @@ class AppearanceController : public GenericSubController,
 
  private:
   constexpr static int k_darkModeRow = 0;
-  constexpr static int k_accentColorRow = 1;
-  constexpr static int k_numberOfRows = 2;
+  constexpr static int k_animationsRow = 1;
+  constexpr static int k_accentColorRow = 2;
+  constexpr static int k_numberOfRows = 3;
 
   constexpr static int k_switchCellType = 0;
   constexpr static int k_accentCellType = 1;
@@ -37,7 +39,7 @@ class AppearanceController : public GenericSubController,
                        Escher::SwitchView>;
   using AccentCell = Escher::MenuCellWithEditableText<Escher::MessageTextView>;
 
-  SwitchCell m_darkModeCell;
+  SwitchCell m_switchCells[2];
   AccentCell m_accentCell;
 };
 

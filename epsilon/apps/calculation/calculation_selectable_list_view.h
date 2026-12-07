@@ -19,6 +19,9 @@ class CalculationSelectableListView : public Escher::SelectableListView {
       HistoryViewCellDataSource::SubviewType subviewType, int row);
 
  protected:
+  // Calculation history has variable-height cells. Keep its original viewport
+  // behavior instead of reserving space for adjacent history rows.
+  bool keepAdjacentRowsVisible() const override { return false; }
   void handleResponderChainEvent(ResponderChainEvent event) override;
 };
 
