@@ -1,5 +1,6 @@
 #include <escher/scroll_view.h>
 #include <escher/theme/color_picker.h>
+#include <ion/events.h>
 
 #include <new>
 extern "C" {
@@ -83,6 +84,18 @@ void ScrollView::cancelAnimation() {
 }
 
 bool ScrollView::setContentOffsetImmediately(KDPoint offset) {
+  // Content size can change while a scroll is being retargeted. Keep every
+  // intermediate animation offset inside the current scrollable range.
+  if (!bounds().isEmpty()) {
+    KDCoordinate maxOffsetX = std::max<KDCoordinate>(
+        minimalSizeForOptimalDisplay().width() - bounds().width(),
+        KDCoordinate(0));
+    KDCoordinate maxOffsetY = std::max<KDCoordinate>(
+        minimalSizeForOptimalDisplay().height() - bounds().height(),
+        KDCoordinate(0));
+    offset = KDPoint(std::clamp(offset.x(), KDCoordinate(0), maxOffsetX),
+                     std::clamp(offset.y(), KDCoordinate(0), maxOffsetY));
+  }
   if (m_dataSource->setOffset(offset)) {
     layoutSubviews();
     return true;
@@ -260,6 +273,23 @@ void ScrollView::setContentOffset(KDPoint offset) {
     setContentOffsetImmediately(offset);
     return;
   }
+
+  // Repeated navigation keys can request a new scroll every 50 ms. Restarting
+  // the interpolation for every repeat prevents it from settling and can
+  // repeatedly relayout the same list. Keep single-step movement animated,
+  // but apply key-repeat and screen-sized jumps immediately.
+  KDCoordinate maxAnimatedDistance =
+      std::max<KDCoordinate>(bounds().height() / 2, 2);
+  bool largeJump = difference.y() > maxAnimatedDistance ||
+                   difference.y() < -maxAnimatedDistance ||
+                   difference.x() > bounds().width() / 2 ||
+                   difference.x() < -bounds().width() / 2;
+  if (Ion::Events::isRepeating() || largeJump) {
+    cancelAnimation();
+    setContentOffsetImmediately(offset);
+    return;
+  }
+
   if (s_animatingScrollView && s_animatingScrollView != this) {
     s_animatingScrollView->cancelAnimation();
   }
