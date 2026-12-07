@@ -149,8 +149,9 @@ void SelectableTableView::selectCellAtLocation(int col, int row,
   selectRow(row);
   assert(selectedColumn() == col && selectedRow() == row);
 
-  // Scroll
-  scrollToCell(col, row);
+  // Scroll. List views keep the closest neighboring rows visible so
+  // the next selection is already on screen before it becomes active.
+  scrollToCell(col, row, keepAdjacentRowsVisible());
 
   if (m_delegate) {
     m_delegate->tableViewDidChangeSelectionAndDidScroll(
