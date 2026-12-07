@@ -42,6 +42,8 @@ void ClipboardHistoryController::ListController::prepare() {
   m_selectableListView.setSize(
       KDSize(Ion::Display::Width - Escher::Metric::PopUpMargins.width(), 0));
   m_selectableListView.resetMargins();
+  m_selectableListView.setBackgroundColor(
+      Escher::HighlightCell::k_defaultBackground);
   m_selectableListView.hideScrollBars();
   m_selectableListView.reloadData(false);
 }
