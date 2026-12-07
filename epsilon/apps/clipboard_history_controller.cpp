@@ -7,7 +7,7 @@
 #include <ion/clipboard.h>
 
 namespace {
-constexpr KDMargins k_clipboardHistoryMargins = {12, 20, 12, 40};
+constexpr KDMargins k_clipboardHistoryMargins = {20, 20, 26, 26};
 }
 
 ClipboardHistoryController::ClipboardHistoryController()

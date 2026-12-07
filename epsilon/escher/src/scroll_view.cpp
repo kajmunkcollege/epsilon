@@ -22,13 +22,13 @@ float cubicBezierProgress(float progress) {
   float upper = 1.f;
   for (int i = 0; i < 12; i++) {
     float t = (lower + upper) * 0.5f;
-    if (cubicBezierComponent(t, 0.22f, 0.36f) < progress) {
+    if (cubicBezierComponent(t, 0.20f, 0.40f) < progress) {
       lower = t;
     } else {
       upper = t;
     }
   }
-  return cubicBezierComponent((lower + upper) * 0.5f, 0.61f, 1.f);
+  return cubicBezierComponent((lower + upper) * 0.5f, 0.25f, 1.f);
 }
 
 }  // namespace

@@ -28,7 +28,7 @@ class ScrollView : public View {
              Escher::ScrollViewDelegate* scrollViewDelegate = nullptr);
   ~ScrollView();
 
-  constexpr static int k_animationTickDuration = 40;
+  constexpr static int k_animationTickDuration = 45;
   constexpr static int k_animationFrameCount = 5;
   static void setAnimationsEnabled(bool enabled);
   static bool animationIsActive();
