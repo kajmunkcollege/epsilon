@@ -46,6 +46,7 @@ class SelectableTableView : public TableView, public Responder {
   void reloadData(bool setFirstResponder = true, bool resetMemoization = true);
 
  protected:
+  virtual bool keepAdjacentRowsVisible() const { return false; }
   void handleResponderChainEvent(ResponderChainEvent event) override;
   void layoutSubviews(bool force = false) override;
   SelectableTableViewDataSource* m_selectionDataSource;
