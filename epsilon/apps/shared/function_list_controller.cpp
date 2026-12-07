@@ -37,7 +37,7 @@ FunctionListController::FunctionListController(Responder* parentResponder,
                          },
                          this),
                      ButtonCell::Style::EmbossedGray, KDFont::Size::Small,
-                     ThemeComponent::TextGrayDark) {
+                     ThemeComponent::TextGrayVeryDark) {
   m_selectableListView.resetMargins();
   m_selectableListView.setVerticalCellOverlap(0);
 }
