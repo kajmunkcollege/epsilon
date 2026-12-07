@@ -51,8 +51,35 @@ class TableView : public ScrollView {
   /* This method computes the minimal scrolling needed to properly display the
    * requested cell. */
   void scrollToCell(int col, int row) {
+    scrollToCell(col, row, false);
+  }
+  void scrollToCell(int col, int row, bool keepAdjacentRowsVisible) {
     assert(row >= 0);
-    scrollToContentRect(m_contentView.cellFrame(col, row));
+    KDRect rect = m_contentView.cellFrame(col, row);
+    if (keepAdjacentRowsVisible) {
+      // Keep the closest visible row on either side in the viewport. This
+      // gives list selection a one-row look-ahead in both directions.
+      for (int previousRow = row - 1; previousRow >= 0; previousRow--) {
+        KDRect previousFrame = m_contentView.cellFrame(col, previousRow);
+        if (!previousFrame.isEmpty()) {
+          rect = rect.unionedWith(previousFrame);
+          break;
+        }
+      }
+      for (int nextRow = row + 1; nextRow < totalNumberOfRows(); nextRow++) {
+        KDRect nextFrame = m_contentView.cellFrame(col, nextRow);
+        if (!nextFrame.isEmpty()) {
+          rect = rect.unionedWith(nextFrame);
+          break;
+        }
+      }
+      // On very small viewports, fall back to keeping the selection itself
+      // visible rather than trying to fit three tall rows at once.
+      if (rect.height() > maxContentHeightDisplayableWithoutScrolling()) {
+        rect = m_contentView.cellFrame(col, row);
+      }
+    }
+    scrollToContentRect(rect);
   }
   void scrollToBottom();
   const HighlightCell* cellAtLocation(int col, int row) const {
