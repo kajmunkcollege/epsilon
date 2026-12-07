@@ -28,7 +28,7 @@ class ScrollView : public View {
              Escher::ScrollViewDelegate* scrollViewDelegate = nullptr);
   ~ScrollView();
 
-  constexpr static int k_animationTickDuration = 45;
+  constexpr static int k_animationTickDuration = 40;
   constexpr static int k_animationFrameCount = 5;
   static void setAnimationsEnabled(bool enabled);
   static bool animationIsActive();
@@ -135,6 +135,7 @@ class ScrollView : public View {
   virtual KDSize contentSize() const {
     return m_contentView->minimalSizeForOptimalDisplay();
   }
+  virtual bool shouldAnimateScrolling() const { return true; }
   virtual bool alwaysForceRelayoutOfContentView() const { return false; }
   virtual float marginPortionTolerance() const { return 0.8f; }
 #if ESCHER_VIEW_LOGGING

@@ -22,6 +22,10 @@ class CalculationSelectableListView : public Escher::SelectableListView {
   // Calculation history has variable-height cells. Keep its original viewport
   // behavior instead of reserving space for adjacent history rows.
   bool keepAdjacentRowsVisible() const override { return false; }
+  // The variable-height calculation history must retain Epsilon's original
+  // immediate scrolling behavior. Animating its viewport makes recycled
+  // calculation rows appear to jump while selection changes.
+  bool shouldAnimateScrolling() const override { return false; }
   void handleResponderChainEvent(ResponderChainEvent event) override;
 };
 

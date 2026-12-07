@@ -88,7 +88,6 @@ KDColor ColorPicker::Get(Theme theme, ThemeComponent component) {
     case ThemeComponent::TokenMainColor:
     case ThemeComponent::TokenBatteryLevel:
     case ThemeComponent::BorderPurple:
-    case ThemeComponent::TextPurple:
       return accent;
     default:
       break;

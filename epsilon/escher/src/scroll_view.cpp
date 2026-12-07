@@ -22,13 +22,13 @@ float cubicBezierProgress(float progress) {
   float upper = 1.f;
   for (int i = 0; i < 12; i++) {
     float t = (lower + upper) * 0.5f;
-    if (cubicBezierComponent(t, 0.f, 0.83f) < progress) {
+    if (cubicBezierComponent(t, 0.22f, 0.36f) < progress) {
       lower = t;
     } else {
       upper = t;
     }
   }
-  return cubicBezierComponent((lower + upper) * 0.5f, 0.44f, 0.67f);
+  return cubicBezierComponent((lower + upper) * 0.5f, 0.61f, 1.f);
 }
 
 }  // namespace
@@ -291,7 +291,8 @@ void ScrollView::setContentOffset(KDPoint offset) {
   }
 
   KDPoint start = contentOffset();
-  if (!s_animationsEnabled || bounds().isEmpty() || start == offset) {
+  if (!s_animationsEnabled || !shouldAnimateScrolling() ||
+      bounds().isEmpty() || start == offset) {
     cancelAnimation();
     setContentOffsetImmediately(offset);
     return;
