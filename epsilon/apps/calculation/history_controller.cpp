@@ -1,5 +1,7 @@
 #include "history_controller.h"
 
+#include <algorithm>
+
 #include <assert.h>
 #include <poincare/circuit_breaker_checkpoint.h>
 #include <poincare/exception_checkpoint.h>
@@ -42,13 +44,11 @@ void HistoryController::reload(bool resetMemoization) {
   }
 
   m_selectableListView.reloadData();
-  /* TODO
-   * Replace the following by selectCellAtLocation in order to avoid laying out
-   * the table view twice.
-   */
+  /* The newest calculation is displayed at the top of the history. */
   if (numberOfRows() > 0) {
-    m_selectableListView.scrollToBottom();
-    /* Force to reload last added cell (hide the burger and exact output if
+    selectRow(0);
+    m_selectableListView.resetScroll();
+    /* Force to reload the newest cell (hide the burger and exact output if
      * necessary) */
     listViewDidChangeSelectionAndDidScroll(&m_selectableListView, -1,
                                            KDPointZero);
@@ -70,7 +70,7 @@ void HistoryController::handleResponderChainEvent(
       m_selectableListView.deselectTable();
     }
   } else if (event.type == ResponderChainEventType::HasBecomeFirst) {
-    selectRow(numberOfRows() - 1);
+    selectRow(0);
     App::app()->setFirstResponder(&m_selectableListView);
   } else {
     ViewController::handleResponderChainEvent(event);
@@ -104,7 +104,8 @@ bool HistoryController::handleEvent(Ion::Events::Event event) {
       App::app()->setFirstResponder(parentResponder());
       return true;
     }
-    m_selectableListView.selectCell(focusRow > 0 ? focusRow - 1 : 0);
+    m_selectableListView.selectCell(
+        std::min(focusRow, numberOfRows() - 1));
     setSelectedSubviewType(subviewType, false);
     return true;
   }
