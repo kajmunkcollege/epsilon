@@ -34,6 +34,7 @@ float cubicBezierProgress(float progress) {
 }  // namespace
 
 bool ScrollView::s_animationsEnabled = false;
+bool ScrollView::s_isAnimatingFrame = false;
 ScrollView* ScrollView::s_animatingScrollView = nullptr;
 
 void ScrollView::setAnimationsEnabled(bool enabled) {
@@ -49,6 +50,8 @@ void ScrollView::setAnimationsEnabled(bool enabled) {
 bool ScrollView::animationIsActive() {
   return s_animatingScrollView != nullptr;
 }
+
+bool ScrollView::isAnimatingFrame() { return s_isAnimatingFrame; }
 
 bool ScrollView::animate() {
   ScrollView* view = s_animatingScrollView;
@@ -73,7 +76,9 @@ bool ScrollView::animate() {
             view->m_animationStartOffset.y() +
             difference.y() * easedProgress + 0.5f));
   }
+  s_isAnimatingFrame = true;
   bool didChange = view->setContentOffsetImmediately(offset);
+  s_isAnimatingFrame = false;
   if (view->m_animationFrame >= k_animationFrameCount) {
     view->cancelAnimation();
   }

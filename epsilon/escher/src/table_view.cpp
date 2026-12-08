@@ -54,7 +54,25 @@ void TableView::layoutSubviews(bool force) {
    * This is done here and not in ContentView::layoutSubviews because if the
    * content view frame is empty, subviews won't be relayouted. */
   resetMemoizedColumnAndRowOffsets();
-  ScrollView::layoutSubviews(force);
+
+  int firstDisplayedRow = m_contentView.rowsScrollingOffset();
+  int firstDisplayedColumn = m_contentView.columnsScrollingOffset();
+  int displayableRows = m_contentView.numberOfDisplayableRows();
+  int displayableColumns = m_contentView.numberOfDisplayableColumns();
+  bool visibleCellsChanged =
+      firstDisplayedRow != m_previousFirstDisplayedRow ||
+      firstDisplayedColumn != m_previousFirstDisplayedColumn ||
+      displayableRows != m_previousNumberOfDisplayableRows ||
+      displayableColumns != m_previousNumberOfDisplayableColumns;
+
+  m_previousFirstDisplayedRow = firstDisplayedRow;
+  m_previousFirstDisplayedColumn = firstDisplayedColumn;
+  m_previousNumberOfDisplayableRows = displayableRows;
+  m_previousNumberOfDisplayableColumns = displayableColumns;
+
+  // Reassign reusable cells only when the visible row or column range changes.
+  ScrollView::layoutSubviews(
+      force || (ScrollView::isAnimatingFrame() && visibleCellsChanged));
 }
 
 /* TableView::ContentView */

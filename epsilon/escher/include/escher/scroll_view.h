@@ -32,6 +32,7 @@ class ScrollView : public View {
   constexpr static int k_animationFrameCount = 5;
   static void setAnimationsEnabled(bool enabled);
   static bool animationIsActive();
+  static bool isAnimatingFrame();
   static bool animate();
 
   KDSize contentSizeWithMargins() const;
@@ -190,6 +191,7 @@ class ScrollView : public View {
   int m_animationFrame;
 
   static bool s_animationsEnabled;
+  static bool s_isAnimatingFrame;
   static ScrollView* s_animatingScrollView;
 };
 

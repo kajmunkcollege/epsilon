@@ -119,8 +119,12 @@ class TableView : public ScrollView {
     return m_contentView.reusableCellAtIndex(index);
   }
   void layoutSubviews(bool force = false) override;
-  // Ensure that cells are properly filled after scrolling
-  bool alwaysForceRelayoutOfContentView() const override { return true; }
+  // Rebuild reusable cells normally, but avoid doing so on every pixel of
+  // an animation. TableView::layoutSubviews forces it when the visible range
+  // changes.
+  bool alwaysForceRelayoutOfContentView() const override {
+    return !ScrollView::isAnimatingFrame();
+  }
 
   class ContentView : public View {
    public:
@@ -234,6 +238,10 @@ class TableView : public ScrollView {
   };
   BarDecorator m_decorator;
   ContentView m_contentView;
+  int m_previousFirstDisplayedRow = -1;
+  int m_previousFirstDisplayedColumn = -1;
+  int m_previousNumberOfDisplayableRows = -1;
+  int m_previousNumberOfDisplayableColumns = -1;
 };
 
 }  // namespace Escher
