@@ -41,7 +41,7 @@ class HistoryController : public Escher::ViewController,
  private:
   KDCoordinate nonMemoizedRowHeight(int row) override;
 
-  int storeIndex(int i) const { return i; }
+  int storeIndex(int i) const { return numberOfRows() - i - 1; }
   OMG::ExpiringPointer<Calculation> calculationAtIndex(int i) const;
   bool calculationAtIndexToggles(int index) const;
   void handleOK();

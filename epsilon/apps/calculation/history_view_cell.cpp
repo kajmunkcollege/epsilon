@@ -125,15 +125,9 @@ void HistoryViewCell::cellDidSelectSubview(
     HistoryViewCellDataSource::SubviewType type) {
   // Init output selection
   if (type == HistoryViewCellDataSource::SubviewType::Output) {
-    /* When both outputs are available, start on the exact output. The
-     * approximate output remains one step to the right. */
-    bool hasExactAndApproximate =
-        Calculation::CanDisplayExact(m_calculationDisplayOutput) &&
-        Calculation::CanDisplayApproximate(m_calculationDisplayOutput);
+    // Select the approximate output
     m_scrollableOutputView.setSelectedSubviewPosition(
-        hasExactAndApproximate
-            ? ScrollableTwoLayoutsView::SubviewPosition::Center
-            : ScrollableTwoLayoutsView::SubviewPosition::Right);
+        ScrollableTwoLayoutsView::SubviewPosition::Right);
   }
 
   /* The selected subview has changed. The displayed outputs might have changed.
