@@ -42,7 +42,10 @@ class HistoryViewCell : public Escher::Bordered,
     return even ? Escher::ThemeComponent::CalculationBorderEven
                 : Escher::ThemeComponent::CalculationBorderOdd;
   }
-  void cellDidSelectSubview(HistoryViewCellDataSource::SubviewType type);
+  void cellDidSelectSubview(
+      HistoryViewCellDataSource::SubviewType type,
+      HistoryViewCellDataSource::SubviewType previousType =
+          HistoryViewCellDataSource::SubviewType::None);
   void setEven(bool even) override;
   /* HistoryViewCell is filled with the even / odd color. Highlight is applied
    * to the subviews only */
@@ -104,6 +107,8 @@ class HistoryViewCell : public Escher::Bordered,
   void computeSubviewFrames(KDCoordinate frameWidth, KDCoordinate frameHeight,
                             KDRect* ellipsisFrame, KDRect* inputFrame,
                             KDRect* outputFrame);
+  void reloadOutputSelection(
+      HistoryViewCellDataSource::SubviewType previousType);
   bool isDisplayingEllipsis() const { return isHighlighted() && hasEllipsis(); }
   uint32_t m_calculationCRC32;
   Calculation::DisplayOutput m_calculationDisplayOutput;

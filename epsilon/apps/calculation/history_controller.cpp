@@ -255,7 +255,9 @@ void HistoryController::setSelectedSubviewType(SubviewType subviewType,
      * 'fillCellForRow', after the right cell has been selected. */
     fillCellForRow(selectedCell, selectedRow());
     selectedCell->reloadSubviewHighlight();
-    selectedCell->cellDidSelectSubview(subviewType);
+    previousSubviewType =
+        sameCell ? previousSubviewType : SubviewType::None;
+    selectedCell->cellDidSelectSubview(subviewType, previousSubviewType);
     App::app()->setFirstResponder(selectedCell, true);
   }
 

@@ -121,13 +121,27 @@ void HistoryViewCell::reloadScroll() {
   m_scrollableOutputView.reloadScroll();
 }
 
+void HistoryViewCell::reloadOutputSelection(
+    HistoryViewCellDataSource::SubviewType previousType) {
+  assert(m_calculationDisplayOutput != Calculation::DisplayOutput::Unknown);
+  /* Select the exact output when it is available, unless the user came from
+   * the additional-results ellipsis. In that case, keep the approximate output
+   * selected as in the original Calculation history behavior. */
+  bool selectExactOutput =
+      m_calculationDisplayOutput ==
+          Calculation::DisplayOutput::ExactAndApproximate &&
+      previousType != HistoryViewCellDataSource::SubviewType::Ellipsis;
+  m_scrollableOutputView.setSelectedSubviewPosition(
+      selectExactOutput ? ScrollableTwoLayoutsView::SubviewPosition::Center
+                        : ScrollableTwoLayoutsView::SubviewPosition::Right);
+}
+
 void HistoryViewCell::cellDidSelectSubview(
-    HistoryViewCellDataSource::SubviewType type) {
+    HistoryViewCellDataSource::SubviewType type,
+    HistoryViewCellDataSource::SubviewType previousType) {
   // Init output selection
   if (type == HistoryViewCellDataSource::SubviewType::Output) {
-    // Select the approximate output
-    m_scrollableOutputView.setSelectedSubviewPosition(
-        ScrollableTwoLayoutsView::SubviewPosition::Right);
+    reloadOutputSelection(previousType);
   }
 
   /* The selected subview has changed. The displayed outputs might have changed.
