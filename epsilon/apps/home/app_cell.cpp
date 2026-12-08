@@ -15,11 +15,10 @@ AppCell::AppCell()
       m_pointerNameView(nullptr, k_glyphsFormat) {}
 
 void AppCell::drawRect(KDContext* ctx, KDRect rect) const {
-  KDSize nameSize = textView()->minimalSizeForOptimalDisplay();
-  ctx->fillRect(
-      KDRect(0, bounds().height() - nameSize.height() - 2 * k_nameHeightMargin,
-             bounds().width(), nameSize.height() + 2 * k_nameHeightMargin),
-      ColorPicker::Resolve(ThemeComponent::DefaultBackground));
+  // Clear the entire area being redrawn, including space behind transparent
+  // icons and cells that are currently hidden. This prevents old app icons
+  // from remaining visible while the home screen scrolls.
+  ctx->fillRect(rect, ColorPicker::Resolve(ThemeComponent::DefaultBackground));
 }
 
 int AppCell::numberOfSubviews() const { return isVisible() ? 2 : 0; }
