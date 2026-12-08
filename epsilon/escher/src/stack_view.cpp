@@ -11,11 +11,24 @@ StackView::StackView(
     : View(),
       m_stackHeaderViews(headerViewStack),
       m_borderView(ThemeComponent::BorderGrayBright),
+      m_bottomBorderView(ThemeComponent::BorderGrayBright),
       m_contentView(nullptr),
       m_style(style),
       m_headersOverlapHeaders(true),
       m_headersOverlapContent(false),
-      m_extendVertically(extendVertically) {}
+      m_extendVertically(extendVertically),
+      m_bottomBorderVisible(false) {}
+
+void StackView::setBottomBorderVisible(bool visible) {
+  if (m_bottomBorderVisible == visible) {
+    return;
+  }
+  m_bottomBorderVisible = visible;
+  if (!bounds().isEmpty()) {
+    layoutSubviews(true);
+  }
+  markWholeFrameAsDirty();
+}
 
 void StackView::setContentView(View* view) {
   m_contentView = view;
@@ -132,6 +145,19 @@ void StackView::layoutSubviews(bool force) {
     KDRect contentViewFrame =
         KDRect(0, heightOffset, width, bounds().height() - heightOffset);
     setChildFrame(m_contentView, contentViewFrame, force);
+    if (m_bottomBorderVisible && !bounds().isEmpty()) {
+      // Draw a single inset separator directly on the Toolbox container.
+      // It is overlaid on top of the last cell, so the two borders can never
+      // combine into a double-thick line.
+      setChildFrame(
+          &m_bottomBorderView,
+          KDRect(Metric::CellSeparatorThickness,
+                 bounds().height() - Metric::CellSeparatorThickness,
+                 std::max<KDCoordinate>(
+                     0, width - 2 * Metric::CellSeparatorThickness),
+                 Metric::CellSeparatorThickness),
+          force);
+    }
   }
 }
 
@@ -159,7 +185,8 @@ bool StackView::borderShouldOverlapContent() const {
 
 int StackView::numberOfSubviews() const {
   return m_stackHeaderViews->size() + (m_contentView == nullptr ? 0 : 1) +
-         (borderShouldOverlapContent() ? 1 : 0);
+         (borderShouldOverlapContent() ? 1 : 0) +
+         (m_bottomBorderVisible && m_contentView != nullptr ? 1 : 0);
 }
 
 View* StackView::subviewAtIndex(int index) {
@@ -168,12 +195,25 @@ View* StackView::subviewAtIndex(int index) {
     assert(index >= 0);
     return &(*m_stackHeaderViews)[index];
   }
-  if (index == numberOfStacks) {
+
+  int nextIndex = numberOfStacks;
+  if (m_contentView != nullptr && index == nextIndex) {
     return m_contentView;
   }
-  // Border view must be last so that it is layouted on top of content subview
-  assert(index == numberOfStacks + 1);
-  return &m_borderView;
+  nextIndex++;
+  if (borderShouldOverlapContent()) {
+    if (index == nextIndex) {
+      return &m_borderView;
+    }
+    nextIndex++;
+  }
+  // The bottom border is the final subview, drawn over the list content.
+  if (m_bottomBorderVisible && m_contentView != nullptr &&
+      index == nextIndex) {
+    return &m_bottomBorderView;
+  }
+  assert(false);
+  return nullptr;
 }
 
 #if ESCHER_VIEW_LOGGING

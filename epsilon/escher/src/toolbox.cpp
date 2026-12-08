@@ -8,9 +8,8 @@ namespace Escher {
 Toolbox::Toolbox(Responder* parentResponder, I18n::Message title)
     : NestedMenuController(parentResponder, title),
       m_messageTreeModel(nullptr) {
-  // Place the bottom edge at the visible list's end, not the popup's outer
-  // frame, so it remains visible when the list contains only a few rows.
-  m_selectableListView.setBottomBorderVisible(true);
+  // Draw the bottom separator directly inside the Toolbox container.
+  view()->setBottomBorderVisible(true);
 }
 
 int Toolbox::numberOfRows() const {
