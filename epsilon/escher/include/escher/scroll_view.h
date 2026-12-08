@@ -33,6 +33,7 @@ class ScrollView : public View {
   static void setAnimationsEnabled(bool enabled);
   static bool animationIsActive();
   static bool isAnimatingFrame();
+  static void finishAnimationFrame();
   static bool animate();
 
   KDSize contentSizeWithMargins() const;

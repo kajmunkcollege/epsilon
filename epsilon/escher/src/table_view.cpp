@@ -149,8 +149,12 @@ void TableView::ContentView::drawSeparators(KDContext* ctx,
 }
 
 void TableView::ContentView::drawRect(KDContext* ctx, KDRect rect) const {
-  // Clear pixels left behind by cells that are no longer in the visible range.
-  ctx->fillRect(rect, ColorPicker::Resolve(m_tableView->backgroundColor()));
+  /* Clearing the whole viewport before redrawing its cells exposes the blank
+   * table background during animated scrolling. Visible cells are redrawn in
+   * the same frame, and drawSeparators clears gaps between or beyond them. */
+  if (!ScrollView::isAnimatingFrame()) {
+    ctx->fillRect(rect, ColorPicker::Resolve(m_tableView->backgroundColor()));
+  }
   drawSeparators(ctx, SeparatorType::Column);
   drawSeparators(ctx, SeparatorType::Row);
 }

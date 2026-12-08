@@ -1,4 +1,5 @@
 #include <escher/window.h>
+#include <escher/scroll_view.h>
 #include <ion.h>
 extern "C" {
 #include <assert.h>
@@ -12,6 +13,7 @@ void Window::redraw(bool force) {
   }
   Ion::Display::waitForVBlank();
   View::redraw(bounds());
+  ScrollView::finishAnimationFrame();
 }
 
 void Window::setContentView(View* contentView) {

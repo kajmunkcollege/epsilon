@@ -53,6 +53,8 @@ bool ScrollView::animationIsActive() {
 
 bool ScrollView::isAnimatingFrame() { return s_isAnimatingFrame; }
 
+void ScrollView::finishAnimationFrame() { s_isAnimatingFrame = false; }
+
 bool ScrollView::animate() {
   ScrollView* view = s_animatingScrollView;
   if (view == nullptr) {
@@ -78,10 +80,11 @@ bool ScrollView::animate() {
   }
   s_isAnimatingFrame = true;
   bool didChange = view->setContentOffsetImmediately(offset);
-  s_isAnimatingFrame = false;
   if (view->m_animationFrame >= k_animationFrameCount) {
     view->cancelAnimation();
   }
+  // Keep the flag active until Window::redraw has finished drawing this frame.
+  s_isAnimatingFrame = didChange;
   return didChange;
 }
 
