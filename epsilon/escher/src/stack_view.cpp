@@ -1,6 +1,7 @@
 #include <escher/metric.h>
 #include <escher/stack_view.h>
 
+#include <algorithm>
 #include <array>
 
 namespace Escher {

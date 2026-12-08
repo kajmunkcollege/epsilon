@@ -86,8 +86,6 @@ ScrollView::ScrollView(View* contentView, ScrollViewDataSource* dataSource,
       m_dataSource(dataSource),
       m_contentView(contentView),
       m_innerView(this),
-      m_bottomBorderView(ThemeComponent::BorderGrayBright),
-      m_bottomBorderVisible(false),
       m_scrollViewDelegate(scrollViewDelegate),
       m_margins(),
       m_excessWidth(0),
@@ -100,17 +98,6 @@ ScrollView::ScrollView(View* contentView, ScrollViewDataSource* dataSource,
 }
 
 ScrollView::~ScrollView() { cancelAnimation(); }
-
-void ScrollView::setBottomBorderVisible(bool visible) {
-  if (m_bottomBorderVisible == visible) {
-    return;
-  }
-  m_bottomBorderVisible = visible;
-  if (!bounds().isEmpty()) {
-    layoutSubviews(true);
-  }
-  markWholeFrameAsDirty();
-}
 
 void ScrollView::cancelAnimation() {
   if (s_animatingScrollView == this) {
@@ -292,21 +279,6 @@ void ScrollView::layoutSubviews(bool force) {
 
   if (!decorator()->layoutBeforeInnerView()) {
     layoutDecorator(force);
-  }
-  if (m_bottomBorderVisible) {
-    KDCoordinate contentBottom = m_margins.top() + contentSize().height() -
-                                 contentOffset().y();
-    KDCoordinate visibleBottom =
-        std::max<KDCoordinate>(0, std::min(innerFrame.height(), contentBottom));
-    KDCoordinate borderHeight =
-        visibleBottom >= Metric::CellSeparatorThickness
-            ? Metric::CellSeparatorThickness
-            : 0;
-    setChildFrame(
-        &m_bottomBorderView,
-        KDRect(innerFrame.x(), innerFrame.y() + visibleBottom - borderHeight,
-               innerFrame.width(), borderHeight),
-        force);
   }
 }
 

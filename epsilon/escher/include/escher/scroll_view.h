@@ -3,7 +3,6 @@
 #include <escher/metric.h>
 #include <escher/scroll_view_data_source.h>
 #include <escher/scroll_view_indicator.h>
-#include <escher/solid_color_view.h>
 #include <escher/theme/components.h>
 #include <escher/view.h>
 #include <kandinsky/margins.h>
@@ -42,7 +41,6 @@ class ScrollView : public View {
   KDMargins constMargins() const { return m_margins; }
   void setMargins(KDMargins m) { m_margins = m; }
   void resetMargins() { setMargins({}); }
-  void setBottomBorderVisible(bool visible);
 
   class Decorator {
    public:
@@ -145,19 +143,10 @@ class ScrollView : public View {
   void logAttributes(std::ostream& os) const override;
 #endif
   int numberOfSubviews() const override {
-    return 1 + const_cast<ScrollView*>(this)->decorator()->numberOfIndicators() +
-           m_bottomBorderVisible;
+    return 1 + const_cast<ScrollView*>(this)->decorator()->numberOfIndicators();
   }
   View* subviewAtIndex(int index) override {
-    if (index == 0) {
-      return &m_innerView;
-    }
-    int numberOfIndicators = decorator()->numberOfIndicators();
-    if (index <= numberOfIndicators) {
-      return decorator()->indicatorAtIndex(index);
-    }
-    assert(m_bottomBorderVisible && index == numberOfIndicators + 1);
-    return &m_bottomBorderView;
+    return (index == 0) ? &m_innerView : decorator()->indicatorAtIndex(index);
   }
 
  private:
@@ -188,8 +177,6 @@ class ScrollView : public View {
   ScrollViewDataSource* m_dataSource;
   View* m_contentView;
   InnerView m_innerView;
-  SolidColorView m_bottomBorderView;
-  bool m_bottomBorderVisible;
   Escher::ScrollViewDelegate* m_scrollViewDelegate;
 
   KDMargins m_margins;
