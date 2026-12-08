@@ -11,13 +11,11 @@ StackView::StackView(
     : View(),
       m_stackHeaderViews(headerViewStack),
       m_borderView(ThemeComponent::BorderGrayBright),
-      m_bottomBorderView(ThemeComponent::BorderGrayBright),
       m_contentView(nullptr),
       m_style(style),
       m_headersOverlapHeaders(true),
       m_headersOverlapContent(false),
-      m_extendVertically(extendVertically),
-      m_bottomBorderVisible(false) {}
+      m_extendVertically(extendVertically) {}
 
 void StackView::setContentView(View* view) {
   m_contentView = view;
@@ -31,17 +29,6 @@ void StackView::setupHeadersBorderOverlaping(
   m_headersOverlapHeaders = headersOverlapHeaders;
   m_headersOverlapContent = headersOverlapContent;
   m_borderView.setColor(headersContentBorderColor);
-}
-
-void StackView::setBottomBorderVisible(bool visible) {
-  if (m_bottomBorderVisible == visible) {
-    return;
-  }
-  m_bottomBorderVisible = visible;
-  if (!bounds().isEmpty()) {
-    layoutSubviews();
-  }
-  markWholeFrameAsDirty();
 }
 
 void StackView::pushStack(const ViewController* vc) {
@@ -145,16 +132,6 @@ void StackView::layoutSubviews(bool force) {
     KDRect contentViewFrame =
         KDRect(0, heightOffset, width, bounds().height() - heightOffset);
     setChildFrame(m_contentView, contentViewFrame, force);
-    if (m_bottomBorderVisible && !bounds().isEmpty()) {
-      // Draw the border at the outer edge of the Toolbox, on top of content.
-      // If the last cell's own border reaches this edge, both occupy the same
-      // pixel instead of creating a double-thick separator.
-      setChildFrame(
-          &m_bottomBorderView,
-          KDRect(0, bounds().height() - Metric::CellSeparatorThickness, width,
-                 Metric::CellSeparatorThickness),
-          force);
-    }
   }
 }
 
@@ -182,8 +159,7 @@ bool StackView::borderShouldOverlapContent() const {
 
 int StackView::numberOfSubviews() const {
   return m_stackHeaderViews->size() + (m_contentView == nullptr ? 0 : 1) +
-         (borderShouldOverlapContent() ? 1 : 0) +
-         (m_bottomBorderVisible && m_contentView != nullptr ? 1 : 0);
+         (borderShouldOverlapContent() ? 1 : 0);
 }
 
 View* StackView::subviewAtIndex(int index) {
@@ -192,23 +168,12 @@ View* StackView::subviewAtIndex(int index) {
     assert(index >= 0);
     return &(*m_stackHeaderViews)[index];
   }
-  int nextIndex = numberOfStacks;
-  if (index == nextIndex) {
+  if (index == numberOfStacks) {
     return m_contentView;
   }
-  nextIndex++;
-  if (borderShouldOverlapContent()) {
-    if (index == nextIndex) {
-      return &m_borderView;
-    }
-    nextIndex++;
-  }
-  if (m_bottomBorderVisible && m_contentView != nullptr &&
-      index == nextIndex) {
-    return &m_bottomBorderView;
-  }
-  assert(false);
-  return nullptr;
+  // Border view must be last so that it is layouted on top of content subview
+  assert(index == numberOfStacks + 1);
+  return &m_borderView;
 }
 
 #if ESCHER_VIEW_LOGGING

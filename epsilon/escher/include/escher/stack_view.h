@@ -22,7 +22,6 @@ class StackView : public View {
                                     bool headersOverlapContent,
                                     ThemeComponent headersContentBorderColor);
   void pushStack(const ViewController* controller);
-  void setBottomBorderVisible(bool visible);
   void reload() { markWholeFrameAsDirty(); }
   void resetStack() { m_stackHeaderViews->clear(); }
 
@@ -43,14 +42,12 @@ class StackView : public View {
 
   OMG::AbstractStaticVector<StackHeaderView>* m_stackHeaderViews;
   SolidColorView m_borderView;
-  SolidColorView m_bottomBorderView;
   View* m_contentView;
   Style m_style;
   // TODO: enum class? Some combination can't exist?
   bool m_headersOverlapHeaders;
   bool m_headersOverlapContent;
   bool m_extendVertically;
-  bool m_bottomBorderVisible;
 };
 
 }  // namespace Escher
