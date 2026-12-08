@@ -149,12 +149,7 @@ void TableView::ContentView::drawSeparators(KDContext* ctx,
 }
 
 void TableView::ContentView::drawRect(KDContext* ctx, KDRect rect) const {
-  /* Clearing the whole viewport before redrawing its cells exposes the blank
-   * table background during animated scrolling. Visible cells are redrawn in
-   * the same frame, and drawSeparators clears gaps between or beyond them. */
-  if (!ScrollView::isAnimatingFrame()) {
-    ctx->fillRect(rect, ColorPicker::Resolve(m_tableView->backgroundColor()));
-  }
+  // Cells draw their own backgrounds. Only the separators need filling here.
   drawSeparators(ctx, SeparatorType::Column);
   drawSeparators(ctx, SeparatorType::Row);
 }

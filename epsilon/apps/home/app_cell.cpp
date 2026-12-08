@@ -15,10 +15,20 @@ AppCell::AppCell()
       m_pointerNameView(nullptr, k_glyphsFormat) {}
 
 void AppCell::drawRect(KDContext* ctx, KDRect rect) const {
-  // Clear the entire area being redrawn, including space behind transparent
-  // icons and cells that are currently hidden. This prevents old app icons
-  // from remaining visible while the home screen scrolls.
-  ctx->fillRect(rect, ColorPicker::Resolve(ThemeComponent::DefaultBackground));
+  KDColor background =
+      ColorPicker::Resolve(ThemeComponent::DefaultBackground);
+  if (!isVisible()) {
+    // A hidden cell has no subviews, so clear the old icon and label once.
+    ctx->fillRect(rect, background);
+    return;
+  }
+  // Visible cells redraw their icon and label as child views. Only clear the
+  // label strip, which may otherwise retain pixels from a previous label.
+  KDSize nameSize = textView()->minimalSizeForOptimalDisplay();
+  ctx->fillRect(
+      KDRect(0, bounds().height() - nameSize.height() - 2 * k_nameHeightMargin,
+             bounds().width(), nameSize.height() + 2 * k_nameHeightMargin),
+      background);
 }
 
 int AppCell::numberOfSubviews() const { return isVisible() ? 2 : 0; }
