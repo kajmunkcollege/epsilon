@@ -107,6 +107,7 @@ ScrollView::~ScrollView() { cancelAnimation(); }
 void ScrollView::cancelAnimation() {
   if (s_animatingScrollView == this) {
     s_animatingScrollView = nullptr;
+    s_isAnimatingFrame = false;
   }
   m_animationFrame = 0;
 }
