@@ -46,7 +46,7 @@ void HistoryController::reload(bool resetMemoization) {
   m_selectableListView.reloadData();
   /* The newest calculation is displayed at the top of the history. */
   if (numberOfRows() > 0) {
-    selectRow(0);
+    m_selectableListView.selectCell(0);
     m_selectableListView.resetScroll();
     /* Force to reload the newest cell (hide the burger and exact output if
      * necessary) */
