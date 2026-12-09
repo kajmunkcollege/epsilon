@@ -265,8 +265,10 @@ void EditExpressionController::refreshPreview() {
   m_contentView.preparePreviewUpdate();
   OutputExpressions outputs;
   Layout outputLayout;
+  ComplexFormat previewComplexFormat = SharedGlobalPrefs().complexFormat();
   bool approximate = true;
-  if (m_calculationStore->computePreview(inputLayout, &outputs)) {
+  if (m_calculationStore->computePreview(inputLayout, &outputs,
+                                         &previewComplexFormat)) {
     /* Compare the displayed values mathematically, not by their internal tree
      * representation. This prevents values such as 1+1 and 2 from being
      * incorrectly marked as approximate. A store expression is excluded
@@ -279,7 +281,7 @@ void EditExpressionController::refreshPreview() {
             outputs.exact, outputs.approximate,
             SharedGlobalPrefs().numberOfSignificantDigits(),
             SimplificationParameters{
-                .user = {.complexFormat = SharedGlobalPrefs().complexFormat(),
+                .user = {.complexFormat = previewComplexFormat,
                          .angleUnit = SharedGlobalPrefs().angleUnit()},
                 .allowedDimensions = AllowedDimensions::Any()});
       }
