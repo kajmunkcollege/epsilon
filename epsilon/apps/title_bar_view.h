@@ -62,7 +62,7 @@ class TitleBarView : public Escher::View {
   void layoutSubviews(bool force = false) override;
   Escher::View* subviewAtIndex(int index) override;
   // Returns true if the displayed percentage changed
-  bool refreshBatteryPercent();
+  bool refreshBatteryPercent(Ion::Battery::Charge chargeState);
 
   Escher::MessageTextView m_titleView;
   BatteryView m_batteryView;
