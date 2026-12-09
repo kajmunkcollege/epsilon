@@ -24,6 +24,7 @@ class Palette {
   constexpr static KDColor GrayDark = KDColor::RGB24(0xa7a7a7);
   constexpr static KDColor GrayVeryDark = KDColor::RGB24(0x8c8c8c);
   constexpr static KDColor GrayDarkest = KDColor::RGB24(0x333333);
+  constexpr static KDColor PreviewText = KDColor::RGB24(0x262626);
   constexpr static KDColor Select = KDColor::RGB24(0xd4d7e0);
   constexpr static KDColor SelectDark = KDColor::RGB24(0xb0b8d8);
   constexpr static KDColor WallScreen = KDColor::RGB24(0xf7f9fa);
@@ -58,6 +59,7 @@ class Palette {
   constexpr static KDColor DARK_VioletDeep = KDColor::RGB24(0x733FFF);
   constexpr static KDColor DARK_VioletMiddle = KDColor::RGB24(0x9296F6);
   constexpr static KDColor DARK_VioletPale = KDColor::RGB24(0xC3CAF4);
+  constexpr static KDColor DARK_PreviewText = KDColor::RGB24(0xA5ACCF);
   constexpr static KDColor DARK_AxisMain = KDColor::RGB24(0xDEDADE);
   constexpr static KDColor DARK_AxisSecondary = KDColor::RGB24(0x636363);
   // Dark theme data colors
