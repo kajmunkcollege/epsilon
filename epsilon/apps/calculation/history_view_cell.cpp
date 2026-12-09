@@ -36,6 +36,7 @@ HistoryViewCell::HistoryViewCell(Responder* parentResponder)
       m_inputView(this, k_inputViewHorizontalMargin,
                   k_inputOutputViewsVerticalMargin),
       m_scrollableOutputView(this),
+      m_dataSource(nullptr),
       m_calculationExpanded(OMG::Troolean::Unknown),
       m_calculationSingleLine(false) {}
 
