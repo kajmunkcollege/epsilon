@@ -3,9 +3,13 @@
 #include <apps/global_preferences.h>
 #include <apps/shared/global_store.h>
 #include <assert.h>
+
+#include <algorithm>
 #include <ion/display.h>
 #include <poincare/exception_checkpoint.h>
+#include <poincare/k_tree.h>
 #include <poincare/preferences.h>
+#include <poincare/print.h>
 #include <poincare/symbol_context.h>
 
 #include "app.h"
@@ -22,26 +26,61 @@ EditExpressionController::ContentView::ContentView(
     LayoutFieldDelegate* layoutFieldDelegate)
     : View(),
       m_mainView(subview),
-      m_expressionInputBar(parentResponder, layoutFieldDelegate) {}
+      m_previewView(nullptr),
+      m_previewVisible(false),
+      m_expressionInputBar(parentResponder, layoutFieldDelegate) {
+  m_previewView.setEven(true);
+}
 
 View* EditExpressionController::ContentView::subviewAtIndex(int index) {
   assert(index >= 0 && index < numberOfSubviews());
   if (index == 0) {
     return m_mainView;
   }
-  assert(index == 1);
+  if (index == 1) {
+    return &m_previewView;
+  }
+  assert(index == 2);
   return &m_expressionInputBar;
 }
 
 void EditExpressionController::ContentView::layoutSubviews(bool force) {
   KDCoordinate inputViewFrameHeight =
       m_expressionInputBar.minimalSizeForOptimalDisplay().height();
-  KDRect mainViewFrame(0, 0, bounds().width(),
-                       bounds().height() - inputViewFrameHeight);
-  setChildFrame(m_mainView, mainViewFrame, force);
+  KDCoordinate availableHeight = bounds().height() - inputViewFrameHeight;
+  KDCoordinate previewHeight =
+      m_previewVisible
+          ? std::min(m_previewView.minimalHeightForOptimalDisplay(),
+                     std::max<KDCoordinate>(availableHeight, 0))
+          : 0;
+  KDCoordinate mainViewHeight =
+      std::max<KDCoordinate>(availableHeight - previewHeight, 0);
+  setChildFrame(m_mainView,
+                KDRect(0, 0, bounds().width(), mainViewHeight), force);
+  setChildFrame(&m_previewView,
+                KDRect(0, mainViewHeight, bounds().width(), previewHeight),
+                force);
   KDRect inputViewFrame(0, bounds().height() - inputViewFrameHeight,
                         bounds().width(), inputViewFrameHeight);
   setChildFrame(&m_expressionInputBar, inputViewFrame, force);
+}
+
+void EditExpressionController::ContentView::preparePreviewUpdate() {
+  m_previewView.resetMemoization();
+}
+
+void EditExpressionController::ContentView::setPreview(
+    const Layout& inputLayout, const Layout& outputLayout, bool approximate,
+    bool visible) {
+  m_previewVisible = visible;
+  if (visible) {
+    m_previewView.setEven(m_mainView->totalNumberOfRows() % 2 == 0);
+    m_previewView.setPreview(inputLayout, outputLayout, approximate);
+  } else {
+    m_previewView.resetMemoization();
+  }
+  layoutSubviews();
+  markWholeFrameAsDirty();
 }
 
 void EditExpressionController::ContentView::reload() {
@@ -89,6 +128,7 @@ void EditExpressionController::restoreInput() {
     m_contentView.layoutField()->clearLayout();
     memoizeInput();
   }
+  refreshPreview();
 }
 
 void EditExpressionController::memoizeInput() {
@@ -140,6 +180,7 @@ void EditExpressionController::layoutFieldDidHandleEvent(
   /* Memoize on all handled event, even if the text did not change, to properly
    * update the cursor position. */
   memoizeInput();
+  refreshPreview();
 }
 
 bool EditExpressionController::layoutFieldDidFinishEditing(
@@ -164,6 +205,7 @@ bool EditExpressionController::layoutFieldDidFinishEditing(
     HistoryViewCell::ComputeCalculationHeights(calculation);
     m_historyController->reload(false);
     layoutField->clearAndSetEditing(true);
+    refreshPreview();
     return true;
   }
   return false;
@@ -206,6 +248,46 @@ bool EditExpressionController::isAcceptableExpression(
   exp = UserExpression::Parse(layout, symbolContext);
   // Replacing Ans made the expression un-parsable.
   return !exp.isUninitialized();
+}
+
+void EditExpressionController::refreshPreview() {
+  LayoutField* layoutField = m_contentView.layoutField();
+  const Layout& inputLayout = layoutField->layout();
+  if (layoutField->isEmpty()) {
+    m_contentView.setPreview(Layout(), Layout(), false, false);
+    return;
+  }
+
+  /* Release the previous temporary layouts before computing the next preview,
+   * so repeated key presses do not keep old results in the Poincare pool. */
+  m_contentView.preparePreviewUpdate();
+  OutputExpressions outputs;
+  Layout outputLayout;
+  bool approximate = true;
+  if (m_calculationStore->computePreview(inputLayout, &outputs)) {
+    approximate = !outputs.exact.isIdenticalTo(outputs.approximate);
+    const UserExpression& output =
+        approximate ? outputs.approximate : outputs.exact;
+    ExceptionCheckpoint checkpoint;
+    if (ExceptionRun(checkpoint)) {
+      if (approximate) {
+        outputLayout = output.createLayout(
+            SharedGlobalPrefs().displayMode(),
+            SharedGlobalPrefs().numberOfSignificantDigits(),
+            GlobalContextAccessor::Context(), OMG::Base::Decimal,
+            App::k_useTenPower, false, false,
+            PrintFloat::DecimalModeThreshold::Small);
+      } else {
+        outputLayout = output.createLayout(
+            Preferences::PrintFloatMode::Decimal,
+            PrintFloat::k_maxNumberOfSignificantDigits,
+            GlobalContextAccessor::Context(), OMG::Base::Decimal,
+            App::k_useTenPower, false, false,
+            PrintFloat::DecimalModeThreshold::Small);
+      }
+    }
+  }
+  m_contentView.setPreview(inputLayout, outputLayout, approximate, true);
 }
 
 void EditExpressionController::reloadView() {
