@@ -44,7 +44,8 @@ class CalculationStore
   /* Compute a temporary result without storing the calculation or applying
    * variable assignments. */
   bool computePreview(const Poincare::Layout& input,
-                      OutputExpressions* outputs);
+                      OutputExpressions* outputs,
+                      Poincare::ComplexFormat* complexFormat);
 
   OMG::ExpiringPointer<Calculation> push(const Poincare::Layout& input);
   void deleteCalculationAtIndex(int index);
