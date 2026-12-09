@@ -65,18 +65,25 @@ class EditExpressionController : public Escher::ViewController,
                 CalculationSelectableListView* subview,
                 Escher::LayoutFieldDelegate* layoutFieldDelegate);
     void reload();
+    void preparePreviewUpdate();
+    void setPreview(const Poincare::Layout& inputLayout,
+                    const Poincare::Layout& outputLayout, bool approximate,
+                    bool visible);
     CalculationSelectableListView* mainView() { return m_mainView; }
     LayoutField* layoutField() { return m_expressionInputBar.layoutField(); }
 
    private:
-    int numberOfSubviews() const override { return 2; }
+    int numberOfSubviews() const override { return 3; }
     View* subviewAtIndex(int index) override;
     void layoutSubviews(bool force = false) override;
     CalculationSelectableListView* m_mainView;
+    HistoryViewCell m_previewView;
+    bool m_previewVisible;
     ExpressionInputBar m_expressionInputBar;
   };
 
   void reloadView();
+  void refreshPreview();
   void memoizeInput();
   void clearLastInput() { m_lastInput = Poincare::Layout(); }
 
