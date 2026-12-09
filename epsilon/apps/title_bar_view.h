@@ -74,4 +74,6 @@ class TitleBarView : public Escher::View {
       Escher::ThemeComponent::SeparatorTitleBar};
   Escher::BufferTextView<k_batteryPercentTextSize> m_batteryPercentView;
   int m_batteryPercent = -1;
+  float m_filteredBatteryVoltage = 0.0f;
+  bool m_batteryVoltageInitialized = false;
 };
