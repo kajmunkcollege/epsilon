@@ -41,6 +41,10 @@ class CalculationStore
   Poincare::UserExpression ansExpression() const;
 
   void replaceAnsInExpression(Poincare::UserExpression& expression) const;
+  /* Compute a temporary result without storing the calculation or applying
+   * variable assignments. */
+  bool computePreview(const Poincare::Layout& input,
+                      OutputExpressions* outputs);
 
   OMG::ExpiringPointer<Calculation> push(const Poincare::Layout& input);
   void deleteCalculationAtIndex(int index);
