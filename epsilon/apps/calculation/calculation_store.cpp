@@ -314,6 +314,9 @@ Poincare::UserExpression CalculationStore::parseInput(
     AnsContext ansContext = createAnsContext();
     UserExpression inputExpression =
         UserExpression::Parse(inputLayout, ansContext);
+    if (inputExpression.isUninitialized()) {
+      return inputExpression;
+    }
     replaceAnsInExpression(inputExpression);
     enhancePushedExpression(inputExpression);
     return inputExpression;
