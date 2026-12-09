@@ -316,6 +316,10 @@ void HistoryViewCell::setPreview(const Layout& inputLayout,
   } else {
     m_scrollableOutputView.resetLayouts();
   }
+  /* Keep the same math layout styling, but use a slightly muted text color
+   * to distinguish the temporary preview from confirmed history entries. */
+  m_inputView.setTextColor(ThemeComponent::TextPreview);
+  m_scrollableOutputView.setTextColor(ThemeComponent::TextPreview);
   updateExpanded(false);
   layoutSubviews();
   reloadScroll();
