@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <ion/display.h>
 #include <poincare/exception_checkpoint.h>
+#include <poincare/helpers/expression_equal_sign.h>
 #include <poincare/k_tree.h>
 #include <poincare/preferences.h>
 #include <poincare/print.h>
@@ -266,7 +267,23 @@ void EditExpressionController::refreshPreview() {
   Layout outputLayout;
   bool approximate = true;
   if (m_calculationStore->computePreview(inputLayout, &outputs)) {
-    approximate = !outputs.exact.isIdenticalTo(outputs.approximate);
+    /* Compare the displayed values mathematically, not by their internal tree
+     * representation. This prevents values such as 1+1 and 2 from being
+     * incorrectly marked as approximate. A store expression is excluded
+     * because the committed store path resolves it before comparing outputs. */
+    if (!outputs.exact.isUninitialized() &&
+        !outputs.approximate.isUninitialized() && !outputs.exact.isStore()) {
+      ExceptionCheckpoint equalityCheckpoint;
+      if (ExceptionRun(equalityCheckpoint)) {
+        approximate = !IsCalculationOutputStrictEquality(
+            outputs.exact, outputs.approximate,
+            SharedGlobalPrefs().numberOfSignificantDigits(),
+            SimplificationParameters{
+                .user = {.complexFormat = SharedGlobalPrefs().complexFormat(),
+                         .angleUnit = SharedGlobalPrefs().angleUnit()},
+                .allowedDimensions = AllowedDimensions::Any()});
+      }
+    }
     const UserExpression& output =
         approximate ? outputs.approximate : outputs.exact;
     ExceptionCheckpoint checkpoint;
