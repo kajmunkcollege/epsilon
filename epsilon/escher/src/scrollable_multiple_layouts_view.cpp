@@ -69,7 +69,8 @@ void AbstractScrollableMultipleLayoutsView::ContentCell::
 void AbstractScrollableMultipleLayoutsView::ContentCell::reloadTextColor() {
   ThemeComponent color = displayCenter() ? ThemeComponent::TextGrayVeryDark
                                          : ThemeComponent::TextDefault;
-  setTextColor(color);
+  m_comparisonSign.setTextColor(color);
+  m_rightLayoutView.setTextColor(color);
 }
 
 void AbstractScrollableMultipleLayoutsView::ContentCell::setTextColor(
