@@ -35,6 +35,7 @@ namespace Escher {
   X(BannerGrayDarkMiddle)          \
   X(BannerGrayDark)                \
   X(TextDefault)                   \
+  X(TextPreview)                   \
   X(TextTables)                    \
   X(TextBanner)                    \
   X(TextDeactivated)               \
