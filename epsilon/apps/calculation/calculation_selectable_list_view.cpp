@@ -18,6 +18,15 @@ CalculationSelectableListView::CalculationSelectableListView(
 }
 
 void CalculationSelectableListView::didChangeSelectionAndDidScroll() {
+  /* Keep short calculation histories anchored to the bottom of the available
+   * area. The top margin shrinks automatically as more calculations are added
+   * and becomes zero once the history is taller than the view. */
+  KDCoordinate contentHeight =
+      m_contentView.minimalSizeForOptimalDisplay().height();
+  KDCoordinate topMargin =
+      std::max<KDCoordinate>(bounds().height() - contentHeight, 0);
+  margins()->setVertical(KDVerticalMargins(topMargin, 0));
+
   TableView::layoutSubviews();
   if (m_contentView.bounds().height() - contentOffset().y() <
       bounds().height()) {
