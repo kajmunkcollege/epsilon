@@ -80,6 +80,7 @@ void EditExpressionController::ContentView::setPreview(
     m_previewView.resetMemoization();
   }
   layoutSubviews();
+  m_mainView->didChangeSelectionAndDidScroll();
   markWholeFrameAsDirty();
 }
 
