@@ -34,6 +34,7 @@ constexpr static ThemeContainer k_lightTheme =
                    .BannerGrayDarkMiddle = Palette::GrayDarkMiddle,
                    .BannerGrayDark = Palette::GrayDark,
                    .TextDefault = Palette::Black,
+                   .TextPreview = Palette::PreviewText,
                    .TextTables = Palette::Black,
                    .TextBanner = Palette::Black,
                    .TextDeactivated = Palette::GrayDark,
