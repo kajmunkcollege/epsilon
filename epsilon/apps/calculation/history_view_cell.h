@@ -68,6 +68,8 @@ class HistoryViewCell : public Escher::Bordered,
   void resetMemoization();
   void setCalculation(Calculation* calculation, bool expanded,
                       bool canChangeDisplayOutput = false);
+  void setPreview(const Poincare::Layout& inputLayout,
+                  const Poincare::Layout& outputLayout, bool approximate);
   void setNewCalculation(Calculation* calculation, bool expanded,
                          bool canChangeDisplayOutput = false);
   int numberOfSubviews() const override { return 2 + isDisplayingEllipsis(); }
