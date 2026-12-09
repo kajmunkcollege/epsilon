@@ -17,10 +17,20 @@ extern "C" {
 using namespace Poincare;
 using namespace Escher;
 
-/* Rough battery percentage estimated from the battery voltage (linear between
- * these two values). Tune them if the percentage feels off. */
-constexpr static float k_batteryEmptyVoltage = 3.5f;
-constexpr static float k_batteryFullVoltage = 4.15f;
+/* Typical LiPo open-circuit voltage curve from Maxim/ADI Application Note 4189.
+ * The values are per cell, at room temperature after a 60-minute rest. */
+struct BatteryPercentPoint {
+  int millivolts;
+  int percent;
+};
+
+constexpr static BatteryPercentPoint k_batteryPercentCurve[] = {
+    {3306, 0},  {3675, 5},  {3687, 10}, {3710, 15}, {3741, 20},
+    {3762, 25}, {3775, 30}, {3784, 35}, {3793, 40}, {3806, 45},
+    {3821, 50}, {3841, 55}, {3884, 60}, {3918, 65}, {3945, 70},
+    {3975, 75}, {4008, 80}, {4045, 85}, {4086, 90}, {4129, 95},
+    {4177, 100},
+};
 
 TitleBarView::TitleBarView()
     : View(),
@@ -67,19 +77,41 @@ bool TitleBarView::refreshBatteryPercent(Ion::Battery::Charge chargeState) {
         smoothing * (measuredVoltage - m_filteredBatteryVoltage);
   }
 
-  float percent =
-      (m_filteredBatteryVoltage - k_batteryEmptyVoltage) /
-      (k_batteryFullVoltage - k_batteryEmptyVoltage) * 100.0f;
-  if (percent < 0.0f) {
-    percent = 0.0f;
-  } else if (percent > 100.0f) {
+  /* Convert the filtered voltage using linear interpolation between the
+   * measured points of the LiPo curve. */
+  int millivolts =
+      static_cast<int>(m_filteredBatteryVoltage * 1000.0f + 0.5f);
+  constexpr size_t curvePointCount =
+      sizeof(k_batteryPercentCurve) / sizeof(k_batteryPercentCurve[0]);
+  float percent;
+  if (millivolts <= k_batteryPercentCurve[0].millivolts) {
+    percent = k_batteryPercentCurve[0].percent;
+  } else if (millivolts >=
+             k_batteryPercentCurve[curvePointCount - 1].millivolts) {
+    percent = k_batteryPercentCurve[curvePointCount - 1].percent;
+  } else {
     percent = 100.0f;
+    for (size_t i = 1; i < curvePointCount; i++) {
+      const BatteryPercentPoint &lower = k_batteryPercentCurve[i - 1];
+      const BatteryPercentPoint &upper = k_batteryPercentCurve[i];
+      if (millivolts <= upper.millivolts) {
+        float voltageFraction =
+            static_cast<float>(millivolts - lower.millivolts) /
+            static_cast<float>(upper.millivolts - lower.millivolts);
+        percent =
+            lower.percent +
+            voltageFraction * static_cast<float>(upper.percent - lower.percent);
+        break;
+      }
+    }
   }
 
   /* Epsilon's built-in battery monitor is the authoritative low-battery
    * threshold. Never show more than 20% when it reports LOW, even if the
    * voltage-based estimate is higher. */
-  if (chargeState == Ion::Battery::Charge::LOW && percent > 20.0f) {
+  if (chargeState == Ion::Battery::Charge::EMPTY) {
+    percent = 0.0f;
+  } else if (chargeState == Ion::Battery::Charge::LOW && percent > 20.0f) {
     percent = 20.0f;
   }
 
