@@ -69,8 +69,22 @@ void AbstractScrollableMultipleLayoutsView::ContentCell::
 void AbstractScrollableMultipleLayoutsView::ContentCell::reloadTextColor() {
   ThemeComponent color = displayCenter() ? ThemeComponent::TextGrayVeryDark
                                          : ThemeComponent::TextDefault;
+  setTextColor(color);
+}
+
+void AbstractScrollableMultipleLayoutsView::ContentCell::setTextColor(
+    ThemeComponent color) {
   m_comparisonSign.setTextColor(color);
   m_rightLayoutView.setTextColor(color);
+  m_centeredLayoutView.setTextColor(color);
+  if (displayLeftLayout()) {
+    leftLayoutView()->setTextColor(color);
+  }
+}
+
+void AbstractScrollableMultipleLayoutsView::setTextColor(
+    ThemeComponent color) {
+  contentCell()->setTextColor(color);
 }
 
 KDSize AbstractScrollableMultipleLayoutsView::ContentCell::
