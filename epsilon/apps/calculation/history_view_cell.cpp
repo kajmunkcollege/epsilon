@@ -297,6 +297,29 @@ void HistoryViewCell::setCalculation(Calculation* calculation, bool expanded,
   reloadScroll();
 }
 
+void HistoryViewCell::setPreview(const Layout& inputLayout,
+                                  const Layout& outputLayout,
+                                  bool approximate) {
+  resetMemoization();
+  m_calculationDisplayOutput =
+      approximate ? Calculation::DisplayOutput::ApproximateOnly
+                  : Calculation::DisplayOutput::ExactOnly;
+  m_hasEllipsis = false;
+  m_inputView.setLayout(inputLayout);
+  m_scrollableOutputView.setToggleableCenter(false);
+  if (!outputLayout.isUninitialized()) {
+    m_scrollableOutputView.setLayouts(Layout(), Layout(), outputLayout);
+    m_scrollableOutputView.setComparisonSign(!approximate, true);
+    m_scrollableOutputView.setSelectedSubviewPosition(
+        ScrollableTwoLayoutsView::SubviewPosition::Right);
+  } else {
+    m_scrollableOutputView.resetLayouts();
+  }
+  updateExpanded(false);
+  layoutSubviews();
+  reloadScroll();
+}
+
 void HistoryViewCell::setNewCalculation(Calculation* calculation, bool expanded,
                                         bool canChangeDisplayOutput) {
   // Memoization
