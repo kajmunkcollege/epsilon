@@ -371,6 +371,30 @@ OMG::ExpiringPointer<Calculation> CalculationStore::push(
   return OMG::ExpiringPointer(pushedCalculation);
 }
 
+bool CalculationStore::computePreview(const Poincare::Layout& inputLayout,
+                                      OutputExpressions* outputs) {
+  if (outputs == nullptr || inputLayout.isUninitialized() ||
+      inputLayout.isEmpty()) {
+    return false;
+  }
+  UserExpression inputExpression = parseInput(inputLayout);
+  if (inputExpression.isUninitialized()) {
+    return false;
+  }
+
+  CalculationResult result =
+      computeInterruptible(inputExpression, SharedGlobalPrefs().complexFormat());
+  *outputs = result.outputs;
+  /* Match the committed calculation behavior in exam mode, without running
+   * processStore() or changing the user's variables during preview. */
+  if (ExamModeManager::ExamMode().forbidUnits() &&
+      outputs->approximate.hasUnit()) {
+    outputs->exact = UserExpression::Undefined();
+    outputs->approximate = UserExpression::Undefined();
+  }
+  return true;
+}
+
 bool CalculationStore::preferencesHaveChanged() {
   // Track settings that might invalidate HistoryCells heights
   HeightSensitivePreferences currentPreferences = getCurrentPreferences();
