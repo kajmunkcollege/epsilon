@@ -47,22 +47,58 @@ void TitleBarView::setTitle(I18n::Message title) {
 
 bool TitleBarView::setChargeState(Ion::Battery::Charge chargeState) {
   bool iconChanged = m_batteryView.setChargeState(chargeState);
-  bool percentChanged = refreshBatteryPercent();
+  bool percentChanged = refreshBatteryPercent(chargeState);
   return iconChanged || percentChanged;
 }
 
-bool TitleBarView::refreshBatteryPercent() {
-  float percent = (Ion::Battery::voltage() - k_batteryEmptyVoltage) /
-                  (k_batteryFullVoltage - k_batteryEmptyVoltage) * 100.0f;
+bool TitleBarView::refreshBatteryPercent(Ion::Battery::Charge chargeState) {
+  /* Voltage changes with load and immediately after USB is unplugged. Smooth
+   * the measurement so those short transients do not become percentage jumps.
+   * Charging voltage is allowed to rise a little faster than discharging
+   * voltage is allowed to fall. */
+  float measuredVoltage = Ion::Battery::voltage();
+  bool isCharging = Ion::Battery::isCharging();
+  if (!m_batteryVoltageInitialized) {
+    m_filteredBatteryVoltage = measuredVoltage;
+    m_batteryVoltageInitialized = true;
+  } else {
+    float smoothing = isCharging ? 0.20f : 0.10f;
+    m_filteredBatteryVoltage +=
+        smoothing * (measuredVoltage - m_filteredBatteryVoltage);
+  }
+
+  float percent =
+      (m_filteredBatteryVoltage - k_batteryEmptyVoltage) /
+      (k_batteryFullVoltage - k_batteryEmptyVoltage) * 100.0f;
   if (percent < 0.0f) {
     percent = 0.0f;
   } else if (percent > 100.0f) {
     percent = 100.0f;
   }
+
+  /* Epsilon's built-in battery monitor is the authoritative low-battery
+   * threshold. Never show more than 20% when it reports LOW, even if the
+   * voltage-based estimate is higher. */
+  if (chargeState == Ion::Battery::Charge::LOW && percent > 20.0f) {
+    percent = 20.0f;
+  }
+
   int roundedPercent = static_cast<int>(percent + 0.5f);
-  if (roundedPercent == m_batteryPercent) {
+
+  /* Ignore one-percent noise. A LOW transition is an exception: it must
+   * immediately correct any displayed value above 20%. */
+  if (roundedPercent != m_batteryPercent &&
+      (m_batteryPercent < 0 ||
+       (roundedPercent > 20 || m_batteryPercent <= 20) &&
+           (roundedPercent - m_batteryPercent >= 2 ||
+            m_batteryPercent - roundedPercent >= 2))) {
+    // Keep the normal display update below.
+  } else if (roundedPercent == m_batteryPercent ||
+             !(chargeState == Ion::Battery::Charge::LOW &&
+               m_batteryPercent > 20)) {
     return false;
   }
+
   m_batteryPercent = roundedPercent;
   char buffer[k_batteryPercentTextSize];
   int length = 0;
@@ -77,7 +113,7 @@ bool TitleBarView::refreshBatteryPercent() {
     buffer[length++] = '0' + roundedPercent % 10;
   }
   buffer[length++] = '%';
-  buffer[length] = '\0';
+  buffer[length] = '\\0';
   m_batteryPercentView.setText(buffer);
   return true;
 }
@@ -234,6 +270,6 @@ void TitleBarView::refreshPreferences() {
 
 void TitleBarView::reload() {
   refreshPreferences();
-  refreshBatteryPercent();
+  refreshBatteryPercent(Ion::Battery::level());
   markWholeFrameAsDirty();
 }
