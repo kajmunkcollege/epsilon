@@ -37,6 +37,7 @@ class AbstractScrollableMultipleLayoutsView
   }
   bool displayCenter() const { return contentCell()->displayCenter(); }
   void setDisplayCenter(bool display);
+  void setTextColor(ThemeComponent color);
   void setToggleableCenter(bool displayable) {
     contentCell()->setToggleableCenter(displayable);
   }
@@ -69,6 +70,7 @@ class AbstractScrollableMultipleLayoutsView
     void drawRect(KDContext* ctx, KDRect rect) const override;
     void setHighlighted(bool highlight) override;
     virtual void reloadTextColor();
+    void setTextColor(ThemeComponent color);
     KDSize minimalSizeForOptimalDisplay() const override;
     KDSize minimalSizeForOptimalDisplayFullSize() const;
     KDFont::Size font() const {
