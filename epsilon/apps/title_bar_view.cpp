@@ -87,16 +87,16 @@ bool TitleBarView::refreshBatteryPercent(Ion::Battery::Charge chargeState) {
 
   /* Ignore one-percent noise. A LOW transition is an exception: it must
    * immediately correct any displayed value above 20%. */
-  if (roundedPercent != m_batteryPercent &&
-      (m_batteryPercent < 0 ||
-       (roundedPercent > 20 || m_batteryPercent <= 20) &&
-           (roundedPercent - m_batteryPercent >= 2 ||
-            m_batteryPercent - roundedPercent >= 2))) {
-    // Keep the normal display update below.
-  } else if (roundedPercent == m_batteryPercent ||
-             !(chargeState == Ion::Battery::Charge::LOW &&
-               m_batteryPercent > 20)) {
+  bool forceLowCorrection =
+      chargeState == Ion::Battery::Charge::LOW && m_batteryPercent > 20;
+  if (roundedPercent == m_batteryPercent) {
     return false;
+  }
+  if (m_batteryPercent >= 0 && !forceLowCorrection) {
+    int difference = roundedPercent - m_batteryPercent;
+    if (difference > -2 && difference < 2) {
+      return false;
+    }
   }
 
   m_batteryPercent = roundedPercent;
@@ -113,7 +113,7 @@ bool TitleBarView::refreshBatteryPercent(Ion::Battery::Charge chargeState) {
     buffer[length++] = '0' + roundedPercent % 10;
   }
   buffer[length++] = '%';
-  buffer[length] = '\\0';
+  buffer[length] = '\0';
   m_batteryPercentView.setText(buffer);
   return true;
 }
