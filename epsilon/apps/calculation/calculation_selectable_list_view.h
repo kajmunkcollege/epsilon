@@ -14,7 +14,8 @@ class CalculationSelectableListView : public Escher::SelectableListView {
       Escher::ListViewDataSource* dataSource,
       Escher::SelectableListViewDataSource* selectionDataSource,
       Escher::SelectableListViewDelegate* delegate = nullptr);
-  void didChangeSelectionAndDidScroll();
+  bool isScrolledToBottom() const;
+  void didChangeSelectionAndDidScroll(bool keepBottom = false);
   void scrollToSubviewOfTypeOfCellAtRow(
       HistoryViewCellDataSource::SubviewType subviewType, int row);
 
