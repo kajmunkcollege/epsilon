@@ -73,6 +73,10 @@ void EditExpressionController::ContentView::preparePreviewUpdate() {
 void EditExpressionController::ContentView::setPreview(
     const Layout& inputLayout, const Layout& outputLayout, bool approximate,
     bool visible) {
+  /* Remember whether the history was bottom-aligned before the preview changes
+   * the available height. Otherwise its old offset can leave the last rows
+   * underneath the newly enlarged preview. */
+  bool historyWasAtBottom = m_mainView->isScrolledToBottom();
   m_previewVisible = visible;
   if (visible) {
     m_previewView.setEven(m_mainView->totalNumberOfRows() % 2 == 0);
@@ -81,7 +85,7 @@ void EditExpressionController::ContentView::setPreview(
     m_previewView.resetMemoization();
   }
   layoutSubviews();
-  m_mainView->didChangeSelectionAndDidScroll();
+  m_mainView->didChangeSelectionAndDidScroll(historyWasAtBottom);
   markWholeFrameAsDirty();
 }
 
