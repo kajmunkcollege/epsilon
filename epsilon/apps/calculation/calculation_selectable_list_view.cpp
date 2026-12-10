@@ -17,7 +17,13 @@ CalculationSelectableListView::CalculationSelectableListView(
   hideScrollBars();
 }
 
-void CalculationSelectableListView::didChangeSelectionAndDidScroll() {
+bool CalculationSelectableListView::isScrolledToBottom() const {
+  return m_contentView.bounds().height() - contentOffset().y() <=
+         bounds().height();
+}
+
+void CalculationSelectableListView::didChangeSelectionAndDidScroll(
+    bool keepBottom) {
   /* Keep short calculation histories anchored to the bottom of the available
    * area. The top margin shrinks automatically as more calculations are added
    * and becomes zero once the history is taller than the view. */
@@ -28,10 +34,13 @@ void CalculationSelectableListView::didChangeSelectionAndDidScroll() {
   margins()->setVertical(KDVerticalMargins(topMargin, 0));
 
   TableView::layoutSubviews();
-  if (m_contentView.bounds().height() - contentOffset().y() <
-      bounds().height()) {
-    // Avoid empty space at the end of the table
+  if (keepBottom ||
+      m_contentView.bounds().height() - contentOffset().y() < bounds().height()) {
+    // Keep the latest calculations visible and avoid empty space at the end.
     scrollToBottom();
+  } else {
+    // The viewport may have grown while the user was scrolled up.
+    setClippedContentOffset(contentOffset());
   }
 }
 
