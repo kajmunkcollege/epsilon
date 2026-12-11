@@ -116,7 +116,7 @@ int ExpressionsListController::typeAtRow(int row) const {
 
 int ExpressionsListController::reusableCellCount(int type) const {
   if (type == k_convertCellType) {
-    return 1;
+    return m_hasConvertAction ? 1 : 0;
   }
   return type == k_expressionCellType ? k_maxNumberOfRows : 0;
 }
