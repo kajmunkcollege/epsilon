@@ -33,55 +33,130 @@ struct UnitGroup {
 };
 
 constexpr Unit k_lengthUnits[] = {
-    {"mm", 0.001, 0},       {"cm", 0.01, 0},    {"m", 1, 0},
-    {"km", 1000, 0},        {"in", 0.0254, 0},  {"ft", 0.3048, 0},
-    {"yd", 0.9144, 0},      {"mi", 1609.344, 0}};
+    {"nm", 1e-9, 0},
+    {"um", 1e-6, 0},
+    {"mm", 0.001, 0},
+    {"cm", 0.01, 0},
+    {"m", 1, 0},
+    {"km", 1000, 0},
+    {"in", 0.0254, 0},
+    {"ft", 0.3048, 0},
+    {"yd", 0.9144, 0},
+    {"mi", 1609.344, 0},
+    {"nmi", 1852, 0},
+    {"AU", 149597870700.0, 0},
+    {"ly", 9460730472580800.0, 0},
+    {"pc", 3.0856775814913673e16, 0}};
 constexpr Unit k_massUnits[] = {
-    {"mg", 0.000001, 0}, {"g", 0.001, 0},       {"kg", 1, 0},
-    {"t", 1000, 0},      {"oz", 0.028349523125, 0},
-    {"lb", 0.45359237, 0}};
+    {"ng", 1e-12, 0},
+    {"ug", 1e-9, 0},
+    {"mg", 1e-6, 0},
+    {"g", 0.001, 0},
+    {"kg", 1, 0},
+    {"t", 1000, 0},
+    {"st", 6.35029318, 0},
+    {"oz", 0.028349523125, 0},
+    {"lb", 0.45359237, 0},
+    {"US ton", 907.18474, 0},
+    {"UK ton", 1016.0469088, 0}};
 constexpr Unit k_timeUnits[] = {
-    {"ms", 0.001, 0}, {"s", 1, 0},       {"min", 60, 0},
-    {"h", 3600, 0},   {"day", 86400, 0}, {"week", 604800, 0}};
+    {"ns", 1e-9, 0},
+    {"us", 1e-6, 0},
+    {"ms", 0.001, 0},
+    {"s", 1, 0},
+    {"min", 60, 0},
+    {"h", 3600, 0},
+    {"day", 86400, 0},
+    {"week", 604800, 0},
+    {"yr", 31557600, 0},
+    {"decade", 315576000, 0},
+    {"century", 3155760000.0, 0}};
 constexpr Unit k_areaUnits[] = {
-    {"mm²", 0.000001, 0}, {"cm²", 0.0001, 0}, {"m²", 1, 0},
-    {"km²", 1000000, 0},  {"ha", 10000, 0},   {"ft²", 0.09290304, 0},
-    {"acre", 4046.8564224, 0}};
+    {"mm²", 1e-6, 0},
+    {"cm²", 1e-4, 0},
+    {"m²", 1, 0},
+    {"km²", 1e6, 0},
+    {"ha", 10000, 0},
+    {"in²", 0.00064516, 0},
+    {"ft²", 0.09290304, 0},
+    {"yd²", 0.83612736, 0},
+    {"acre", 4046.8564224, 0},
+    {"mi²", 2589988.110336, 0}};
 constexpr Unit k_volumeUnits[] = {
-    {"mL", 0.001, 0}, {"L", 1, 0},          {"m³", 1000, 0},
-    {"fl oz", 0.0295735295625, 0}, {"US gal", 3.785411784, 0},
+    {"uL", 1e-6, 0},
+    {"mL", 0.001, 0},
+    {"L", 1, 0},
+    {"m³", 1000, 0},
+    {"in³", 0.016387064, 0},
+    {"ft³", 28.316846592, 0},
+    {"US tsp", 0.00492892159375, 0},
+    {"US tbsp", 0.01478676478125, 0},
+    {"US cup", 0.2365882365, 0},
+    {"US pt", 0.473176473, 0},
+    {"US qt", 0.946352946, 0},
+    {"US gal", 3.785411784, 0},
+    {"UK fl oz", 0.0284130625, 0},
     {"UK gal", 4.54609, 0}};
 constexpr Unit k_temperatureUnits[] = {
     {"°C", 1, 273.15}, {"°F", 5.0 / 9.0, 255.3722222222222},
     {"K", 1, 0}};
 constexpr Unit k_speedUnits[] = {
-    {"m/s", 1, 0}, {"km/h", 1.0 / 3.6, 0}, {"mph", 0.44704, 0},
-    {"kn", 0.5144444444444445, 0}};
+    {"m/s", 1, 0},
+    {"km/h", 1.0 / 3.6, 0},
+    {"mph", 0.44704, 0},
+    {"kn", 0.5144444444444445, 0},
+    {"ft/s", 0.3048, 0},
+    {"ft/min", 0.00508, 0},
+    {"km/s", 1000, 0}};
 constexpr Unit k_pressureUnits[] = {
-    {"Pa", 1, 0}, {"kPa", 1000, 0}, {"bar", 100000, 0},
-    {"atm", 101325, 0}, {"psi", 6894.757293168, 0}};
+    {"Pa", 1, 0},
+    {"kPa", 1000, 0},
+    {"MPa", 1000000, 0},
+    {"bar", 100000, 0},
+    {"mbar", 100, 0},
+    {"atm", 101325, 0},
+    {"mmHg", 133.322387415, 0},
+    {"Torr", 101325.0 / 760.0, 0},
+    {"psi", 6894.757293168, 0},
+    {"inHg", 3386.389, 0}};
 constexpr Unit k_energyUnits[] = {
-    {"J", 1, 0}, {"kJ", 1000, 0}, {"cal", 4.184, 0},
-    {"kcal", 4184, 0}, {"Wh", 3600, 0}, {"kWh", 3600000, 0}};
+    {"J", 1, 0},
+    {"kJ", 1000, 0},
+    {"MJ", 1000000, 0},
+    {"cal", 4.184, 0},
+    {"kcal", 4184, 0},
+    {"Wh", 3600, 0},
+    {"kWh", 3600000, 0},
+    {"eV", 1.602176634e-19, 0},
+    {"erg", 1e-7, 0},
+    {"BTU", 1055.05585262, 0}};
 constexpr Unit k_powerUnits[] = {
-    {"W", 1, 0}, {"kW", 1000, 0}, {"MW", 1000000, 0},
-    {"hp", 745.6998715822702, 0}};
+    {"W", 1, 0},
+    {"kW", 1000, 0},
+    {"MW", 1000000, 0},
+    {"hp", 745.6998715822702, 0},
+    {"PS", 735.49875, 0},
+    {"BTU/h", 0.29307107, 0}};
 constexpr Unit k_angleUnits[] = {
-    {"°", 0.017453292519943295, 0}, {"rad", 1, 0},
-    {"grad", 0.015707963267948967, 0}};
+    {"°", 0.017453292519943295, 0},
+    {"rad", 1, 0},
+    {"grad", 0.015707963267948967, 0},
+    {"arcmin", 0.0002908882086657216, 0},
+    {"arcsec", 4.84813681109536e-6, 0},
+    {"turn", 6.283185307179586, 0}};
 
 constexpr UnitGroup k_unitGroups[] = {
-    {I18n::Message::ConvertLength, k_lengthUnits, 8, 2, 4},
-    {I18n::Message::ConvertMass, k_massUnits, 6, 2, 5},
-    {I18n::Message::ConvertTime, k_timeUnits, 6, 1, 3},
-    {I18n::Message::ConvertArea, k_areaUnits, 7, 2, 5},
-    {I18n::Message::ConvertVolume, k_volumeUnits, 6, 1, 4},
+    {I18n::Message::ConvertLength, k_lengthUnits, 14, 4, 6},
+    {I18n::Message::ConvertMass, k_massUnits, 11, 4, 8},
+    {I18n::Message::ConvertTime, k_timeUnits, 11, 3, 5},
+    {I18n::Message::ConvertArea, k_areaUnits, 10, 2, 6},
+    {I18n::Message::ConvertVolume, k_volumeUnits, 14, 2, 11},
     {I18n::Message::ConvertTemperature, k_temperatureUnits, 3, 0, 1},
-    {I18n::Message::ConvertSpeed, k_speedUnits, 4, 1, 2},
-    {I18n::Message::ConvertPressure, k_pressureUnits, 5, 1, 4},
-    {I18n::Message::ConvertEnergy, k_energyUnits, 6, 1, 4},
-    {I18n::Message::ConvertPower, k_powerUnits, 4, 0, 3},
-    {I18n::Message::ConvertAngle, k_angleUnits, 3, 0, 1}};
+    {I18n::Message::ConvertSpeed, k_speedUnits, 7, 1, 2},
+    {I18n::Message::ConvertPressure, k_pressureUnits, 10, 1, 8},
+    {I18n::Message::ConvertEnergy, k_energyUnits, 10, 1, 6},
+    {I18n::Message::ConvertPower, k_powerUnits, 6, 1, 3},
+    {I18n::Message::ConvertAngle, k_angleUnits, 6, 0, 1}};
 
 constexpr int k_numberOfUnitGroups =
     sizeof(k_unitGroups) / sizeof(k_unitGroups[0]);
@@ -98,9 +173,6 @@ PickerController::PickerController(ConverterController* converterController)
       m_converterController(converterController),
       m_mode(PickerMode::Category),
       m_selectedRow(0) {
-  for (int i = 0; i < k_maxNumberOfCells; i++) {
-    m_cells[i].setParentResponder(&m_selectableListView);
-  }
 }
 
 void PickerController::configure(PickerMode mode, int selectedRow) {
@@ -152,7 +224,7 @@ void PickerController::viewWillAppear() {
 bool PickerController::handleEvent(Ion::Events::Event event) {
   if (event == Ion::Events::OK || event == Ion::Events::EXE) {
     m_converterController->pickerDidSelect(m_mode, selectedRow());
-    static_cast<StackViewController*>(parentResponder())->pop();
+    m_converterController->closePicker();
     return true;
   }
   return false;
@@ -168,10 +240,6 @@ ConverterController::ConverterController(double initialValue)
       m_resultBuffer{} {
   m_valueCell.setParentResponder(&m_selectableListView);
   m_valueCell.setDelegate(this);
-  for (int i = 0; i < 3; i++) {
-    m_choiceCells[i].setParentResponder(&m_selectableListView);
-  }
-  m_resultCell.setParentResponder(&m_selectableListView);
   m_okButton.setMessage(I18n::Message::Convert);
   updateResult();
 }

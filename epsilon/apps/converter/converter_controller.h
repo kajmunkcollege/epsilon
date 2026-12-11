@@ -4,6 +4,7 @@
 #include <apps/shared/float_parameter_controller.h>
 #include <escher/buffer_text_view.h>
 #include <escher/menu_cell.h>
+#include <escher/menu_cell_with_editable_text.h>
 #include <escher/message_text_view.h>
 #include <escher/selectable_list_view_controller.h>
 
@@ -27,7 +28,7 @@ class PickerController
   void viewWillAppear() override;
 
  private:
-  constexpr static int k_maxNumberOfCells = 11;
+  constexpr static int k_maxNumberOfCells = 14;
   ConverterController* m_converterController;
   Escher::MenuCell<Escher::MessageTextView> m_cells[k_maxNumberOfCells];
   PickerMode m_mode;
@@ -46,6 +47,7 @@ class ConverterController
   void viewWillAppear() override;
 
   void pickerDidSelect(PickerMode mode, int row);
+  void closePicker() { stackController()->pop(); }
   int selectedCategory() const { return m_category; }
 
  protected:
