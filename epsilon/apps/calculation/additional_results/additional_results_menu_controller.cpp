@@ -18,6 +18,9 @@ AdditionalResultsMenuController::AdditionalResultsMenuController()
       m_selectableListView(this, this, this, this),
       m_additionalResults(nullptr),
       m_conversionValue(0.0) {
+  for (int i = 0; i < 2; i++) {
+    m_cells[i].label()->setParentResponder(&m_selectableListView);
+  }
   m_selectableListView.resetMargins();
 }
 

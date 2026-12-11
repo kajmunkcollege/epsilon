@@ -1,6 +1,8 @@
 #include "converter_controller.h"
 
 #include <apps/i18n.h>
+#include <escher/clipboard.h>
+#include <ion/clipboard.h>
 #include <ion/display.h>
 #include <poincare/preferences.h>
 #include <poincare/print_float.h>
@@ -172,6 +174,9 @@ PickerController::PickerController(ConverterController* converterController)
       m_converterController(converterController),
       m_mode(PickerMode::Category),
       m_selectedRow(0) {
+  for (int i = 0; i < k_maxNumberOfCells; i++) {
+    m_cells[i].label()->setParentResponder(&m_selectableListView);
+  }
 }
 
 void PickerController::configure(PickerMode mode, int selectedRow) {
@@ -236,10 +241,11 @@ ConverterController::ConverterController(double initialValue)
       m_fromUnit(2),
       m_toUnit(5),
       m_pickerController(nullptr),
+      m_resultIsValid(false),
       m_resultBuffer{} {
   m_valueCell.setParentResponder(&m_selectableListView);
   m_valueCell.setDelegate(this);
-  m_okButton.setMessage(I18n::Message::Convert);
+  m_okButton.setMessage(I18n::Message::Copy);
   updateResult();
 }
 
@@ -416,6 +422,12 @@ void ConverterController::updateResult() {
   const Unit& to = group.units[m_toUnit];
   double baseValue = m_value * from.scale + from.offset;
   double result = (baseValue - to.offset) / to.scale;
+  m_resultIsValid = std::isfinite(result);
+  if (!m_resultIsValid) {
+    m_resultBuffer[0] = 0;
+    m_resultCell.subLabel()->setText("Undefined");
+    return;
+  }
 
   char number[PrintFloat::k_maxFloatCharSize];
   PrintFloat::ConvertFloatToText<double>(
@@ -436,16 +448,15 @@ void ConverterController::updateResult() {
     *resultCursor++ = *unitCursor++;
   }
   *resultCursor = '\0';
-  if (std::isfinite(result)) {
-    m_resultCell.subLabel()->setText(m_resultBuffer);
-  } else {
-    m_resultCell.subLabel()->setText("Undefined");
-  }
+  m_resultCell.subLabel()->setText(m_resultBuffer);
 }
 
 void ConverterController::buttonAction() {
-  updateResult();
-  reloadChoices();
+  if (!m_resultIsValid) {
+    return;
+  }
+  Escher::Clipboard::SharedClipboard()->storeText(m_resultBuffer);
+  Ion::Clipboard::sendBufferToSystemClipboard();
 }
 
 }  // namespace Converter

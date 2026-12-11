@@ -90,6 +90,7 @@ class ConverterController
   ValueCell m_valueCell;
   ChoiceCell m_choiceCells[3];
   ResultCell m_resultCell;
+  bool m_resultIsValid;
   char m_resultBuffer[64];
 };
 

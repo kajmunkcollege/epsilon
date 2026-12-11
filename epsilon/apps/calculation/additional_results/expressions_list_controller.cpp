@@ -1,5 +1,7 @@
 #include "expressions_list_controller.h"
 
+#include <apps/apps_container.h>
+#include <apps/converter/app.h>
 #include <poincare/helpers/expression_equal_sign.h>
 #include <poincare/src/expression/projection.h>
 
@@ -45,11 +47,24 @@ ExpressionsListController::ExpressionsListController(
         m_listController.selectableListView());
     m_cells[i].setHighlightWholeCell(highlightWholeCells);
   }
+  m_convertCell.label()->setParentResponder(
+      m_listController.selectableListView());
+}
+
+void ExpressionsListController::setConvertValue(double value) {
+  m_convertValue = value;
+  m_hasConvertAction = true;
+  m_listController.selectableListView()->resetSizeAndOffsetMemoization();
+  m_listController.selectableListView()->reloadData();
 }
 
 bool ExpressionsListController::handleEvent(Ion::Events::Event event) {
   if (event == Ion::Events::OK || event == Ion::Events::EXE) {
     assert(selectedRow() >= 0);
+    if (isConvertRow(selectedRow())) {
+      openConverter();
+      return true;
+    }
     HighlightCell* cell =
         m_listController.selectableListView()->cell(selectedRow());
     Layout layout = layoutAtIndex(cell, selectedRow());
@@ -79,6 +94,8 @@ void ExpressionsListController::viewDidDisappear() {
 }
 
 void ExpressionsListController::tidy() {
+  m_hasConvertAction = false;
+  m_convertValue = 0.0;
   // Reset layout and cell memoization to avoid taking extra space in the pool
   m_listController.selectableListView()->resetSizeAndOffsetMemoization();
   for (int i = 0; i < k_maxNumberOfRows; i++) {
@@ -93,20 +110,47 @@ void ExpressionsListController::tidy() {
   }
 }
 
+int ExpressionsListController::typeAtRow(int row) const {
+  return isConvertRow(row) ? k_convertCellType : k_expressionCellType;
+}
+
 int ExpressionsListController::reusableCellCount(int type) const {
-  return k_maxNumberOfRows;
+  if (type == k_convertCellType) {
+    return 1;
+  }
+  return type == k_expressionCellType ? k_maxNumberOfRows : 0;
 }
 
 HighlightCell* ExpressionsListController::reusableCell(int index, int type) {
+  if (type == k_convertCellType) {
+    assert(index == 0);
+    return &m_convertCell;
+  }
+  assert(type == k_expressionCellType);
   return &m_cells[index];
 }
 
+KDCoordinate ExpressionsListController::convertRowHeight() {
+  return protectedNonMemoizedRowHeight(&m_convertCell, 0);
+}
+
+void ExpressionsListController::fillConvertCell(HighlightCell* cell) {
+  static_cast<MenuCell<MessageTextView>*>(cell)
+      ->label()->setMessage(I18n::Message::Convert);
+}
+
 KDCoordinate ExpressionsListController::nonMemoizedRowHeight(int row) {
+  if (isConvertRow(row)) {
+    return convertRowHeight();
+  }
   AdditionalResultCell tempCell;
   return protectedNonMemoizedRowHeight(&tempCell, row);
 }
 
 void ExpressionsListController::fillCellForRow(HighlightCell* cell, int row) {
+  if (isConvertRow(row)) {
+    return fillConvertCell(cell);
+  }
   /* Note : To further optimize memoization space in the pool, layout
    * serialization could be memoized instead, and layout would be recomputed
    * here, when setting cell's layout. */
@@ -117,7 +161,7 @@ void ExpressionsListController::fillCellForRow(HighlightCell* cell, int row) {
   myCell->label()->setComparisonSign(m_isStrictlyEqual[row], true);
 }
 
-int ExpressionsListController::numberOfRows() const {
+int ExpressionsListController::numberOfExpressionRows() const {
   int nbOfRows = 0;
   for (size_t i = 0; i < k_maxNumberOfRows; i++) {
     if (!m_layouts[i].isUninitialized() ||
@@ -127,6 +171,14 @@ int ExpressionsListController::numberOfRows() const {
     }
   }
   return nbOfRows;
+}
+
+int ExpressionsListController::numberOfRows() const {
+  return numberOfExpressionRows() + (m_hasConvertAction ? 1 : 0);
+}
+
+bool ExpressionsListController::isConvertRow(int row) const {
+  return m_hasConvertAction && row == numberOfExpressionRows();
 }
 
 Poincare::Layout ExpressionsListController::layoutAtIndex(HighlightCell* cell,
@@ -197,6 +249,20 @@ Layout ExpressionsListController::GetExactLayoutFromExpression(
     }
   }
   return exactLayout;
+}
+
+void ExpressionsListController::openConverter() {
+  AppsContainer* container = AppsContainer::sharedAppsContainer();
+  for (int i = 0; i < container->numberOfBuiltinApps(); i++) {
+    Escher::App::Snapshot* snapshot = container->appSnapshotAtIndex(i);
+    if (snapshot->descriptor()->name() == I18n::Message::ConverterApp) {
+      static_cast<Converter::App::Snapshot*>(snapshot)->setInitialValue(
+          m_convertValue);
+      container->switchToBuiltinApp(snapshot);
+      return;
+    }
+  }
+  App::app()->displayWarning(I18n::Message::ExternalAppIncompatible);
 }
 
 }  // namespace Calculation

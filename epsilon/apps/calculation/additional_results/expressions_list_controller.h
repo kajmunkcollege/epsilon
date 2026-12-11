@@ -25,6 +25,7 @@ class ExpressionsListController
       Escher::SelectableListViewDelegate* delegate = nullptr);
   virtual ~ExpressionsListController() = default;
   void tidy();
+  void setConvertValue(double value);
 
   void setCalculationPreferences(
       Poincare::Preferences::CalculationPreferences calculationPreferences) {
@@ -36,6 +37,7 @@ class ExpressionsListController
   void viewDidDisappear() override;
 
   // MemoizedListViewDataSource
+  int typeAtRow(int row) const override;
   int reusableCellCount(int type) const override;
   Escher::HighlightCell* reusableCell(int index, int type) override;
   KDCoordinate nonMemoizedRowHeight(int row) override;
@@ -51,7 +53,14 @@ class ExpressionsListController
 
  protected:
   constexpr static int k_expressionCellType = 0;
+  constexpr static int k_convertCellType = 2;
   constexpr static int k_maxNumberOfRows = 6;
+  int numberOfExpressionRows() const;
+  bool hasConvertAction() const { return m_hasConvertAction; }
+  virtual bool isConvertRow(int row) const;
+  KDCoordinate convertRowHeight();
+  void fillConvertCell(Escher::HighlightCell* cell);
+  Escher::HighlightCell* convertCell() { return &m_convertCell; }
   Poincare::AngleUnit angleUnit() const {
     assert(m_calculationPreferences.angleUnit != Poincare::AngleUnit::None);
     return m_calculationPreferences.angleUnit;
@@ -79,6 +88,9 @@ class ExpressionsListController
   mutable Poincare::Layout m_approximatedLayouts[k_maxNumberOfRows];
   bool m_isStrictlyEqual[k_maxNumberOfRows];
   AdditionalResultCell m_cells[k_maxNumberOfRows];
+  Escher::MenuCell<Escher::MessageTextView> m_convertCell;
+  bool m_hasConvertAction = false;
+  double m_convertValue = 0.0;
 
   class InnerListController : public ViewController {
    public:
@@ -103,6 +115,7 @@ class ExpressionsListController
   void handleResponderChainEvent(ResponderChainEvent event) override;
 
  private:
+  void openConverter();
   virtual I18n::Message messageAtIndex(int index) = 0;
 };
 

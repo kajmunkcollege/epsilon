@@ -28,20 +28,25 @@ void ChainedExpressionsListController::handleResponderChainEvent(
 }
 
 int ChainedExpressionsListController::reusableCellCount(int type) const {
-  return (type == k_expressionCellType ? k_maxNumberOfRows : 0) +
+  return ExpressionsListController::reusableCellCount(type) +
          (m_tail ? m_tail->reusableCellCount(type) : 0);
 }
 
 HighlightCell* ChainedExpressionsListController::reusableCell(int index,
                                                               int type) {
+  if (type == k_convertCellType) {
+    return ExpressionsListController::reusableCell(index, type);
+  }
   if (type != k_expressionCellType) {
+    assert(m_tail);
     return m_tail->reusableCell(index, type);
   }
   int numberOfOwnedCells = ExpressionsListController::reusableCellCount(type);
   if (index >= numberOfOwnedCells) {
+    assert(m_tail);
     return m_tail->reusableCell(index - numberOfOwnedCells, type);
   }
-  return &m_cells[index];
+  return ExpressionsListController::reusableCell(index, type);
 }
 
 void ChainedExpressionsListController::initWidth(Escher::TableView* tableView) {
@@ -52,42 +57,70 @@ void ChainedExpressionsListController::initWidth(Escher::TableView* tableView) {
 }
 
 int ChainedExpressionsListController::typeAtRow(int row) const {
-  int numberOfOwnedCells = ExpressionsListController::numberOfRows();
-  if (row >= numberOfOwnedCells) {
-    return m_tail->typeAtRow(row - numberOfOwnedCells);
+  int ownRows = ExpressionsListController::numberOfExpressionRows();
+  int tailRows = m_tail ? m_tail->numberOfRows() : 0;
+  if (row < ownRows) {
+    return ExpressionsListController::typeAtRow(row);
   }
-  return ExpressionsListController::typeAtRow(row);
+  if (row < ownRows + tailRows) {
+    return m_tail->typeAtRow(row - ownRows);
+  }
+  assert(isConvertRow(row));
+  return k_convertCellType;
 }
 
 KDCoordinate ChainedExpressionsListController::nonMemoizedRowHeight(int row) {
-  int numberOfOwnedCells = ExpressionsListController::numberOfRows();
-  if (row >= numberOfOwnedCells) {
-    return m_tail->nonMemoizedRowHeight(row - numberOfOwnedCells);
+  int ownRows = ExpressionsListController::numberOfExpressionRows();
+  int tailRows = m_tail ? m_tail->numberOfRows() : 0;
+  if (row < ownRows) {
+    return ExpressionsListController::nonMemoizedRowHeight(row);
   }
-  return ExpressionsListController::nonMemoizedRowHeight(row);
+  if (row < ownRows + tailRows) {
+    return m_tail->nonMemoizedRowHeight(row - ownRows);
+  }
+  assert(isConvertRow(row));
+  return convertRowHeight();
 }
 
 void ChainedExpressionsListController::fillCellForRow(HighlightCell* cell,
                                                       int row) {
-  int numberOfOwnedCells = ExpressionsListController::numberOfRows();
-  if (row >= numberOfOwnedCells) {
-    return m_tail->fillCellForRow(cell, row - numberOfOwnedCells);
+  int ownRows = ExpressionsListController::numberOfExpressionRows();
+  int tailRows = m_tail ? m_tail->numberOfRows() : 0;
+  if (row < ownRows) {
+    return ExpressionsListController::fillCellForRow(cell, row);
   }
-  return ExpressionsListController::fillCellForRow(cell, row);
+  if (row < ownRows + tailRows) {
+    return m_tail->fillCellForRow(cell, row - ownRows);
+  }
+  assert(isConvertRow(row));
+  return fillConvertCell(cell);
 }
 
 int ChainedExpressionsListController::numberOfRows() const {
-  return ExpressionsListController::numberOfRows() +
-         (m_tail ? m_tail->numberOfRows() : 0);
+  int tailRows = m_tail ? m_tail->numberOfRows() : 0;
+  return ExpressionsListController::numberOfExpressionRows() + tailRows +
+         (hasConvertAction() ? 1 : 0);
+}
+
+bool ChainedExpressionsListController::isConvertRow(int row) const {
+  int tailRows = m_tail ? m_tail->numberOfRows() : 0;
+  return hasConvertAction() &&
+         row == ExpressionsListController::numberOfExpressionRows() +
+                    tailRows;
 }
 
 Layout ChainedExpressionsListController::layoutAtIndex(HighlightCell* cell,
                                                        int index) {
-  int numberOfOwnedCells = ExpressionsListController::numberOfRows();
-  if (index >= numberOfOwnedCells) {
-    return m_tail->layoutAtIndex(cell, index - numberOfOwnedCells);
+  int ownRows = ExpressionsListController::numberOfExpressionRows();
+  int tailRows = m_tail ? m_tail->numberOfRows() : 0;
+  if (index < ownRows) {
+    return ExpressionsListController::layoutAtIndex(cell, index);
   }
-  return ExpressionsListController::layoutAtIndex(cell, index);
+  if (index < ownRows + tailRows) {
+    return m_tail->layoutAtIndex(cell, index - ownRows);
+  }
+  assert(isConvertRow(index));
+  return Layout();
 }
 
 }  // namespace Calculation

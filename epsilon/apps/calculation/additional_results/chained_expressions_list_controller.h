@@ -40,6 +40,9 @@ class ChainedExpressionsListController : public ExpressionsListController {
                                  int index) override;
   void handleResponderChainEvent(ResponderChainEvent event) override;
 
+ protected:
+  bool isConvertRow(int row) const override;
+
  private:
   ChainableExpressionsListController* m_tail;
 };

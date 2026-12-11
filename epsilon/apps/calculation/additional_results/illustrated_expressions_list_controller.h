@@ -26,9 +26,7 @@ class IllustratedExpressionsListController
   int reusableCellCount(int type) const override;
   Escher::HighlightCell* reusableCell(int index, int type) override;
   KDCoordinate nonMemoizedRowHeight(int row) override;
-  int typeAtRow(int row) const override {
-    return row == 0 ? k_illustrationCellType : k_expressionCellType;
-  }
+  int typeAtRow(int row) const override;
   void fillCellForRow(Escher::HighlightCell* cell, int row) override;
 
   /* Since we can't focus the illustration, we need to keep its height small
@@ -47,6 +45,7 @@ class IllustratedExpressionsListController
       const Poincare::SimplificationParameters& simplificationParameters);
   // Responder
   void handleResponderChainEvent(ResponderChainEvent event) override;
+  bool isConvertRow(int row) const override;
 
  private:
   Poincare::Layout layoutAtIndex(Escher::HighlightCell* cell,
