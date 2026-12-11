@@ -30,7 +30,9 @@ class PickerController
  private:
   constexpr static int k_maxNumberOfCells = 14;
   ConverterController* m_converterController;
-  Escher::MenuCell<Escher::MessageTextView> m_cells[k_maxNumberOfCells];
+  using PickerCell =
+      Escher::MenuCell<Escher::OneLineBufferTextView<KDFont::Size::Small>>;
+  PickerCell m_cells[k_maxNumberOfCells];
   PickerMode m_mode;
   int m_selectedRow;
 };
