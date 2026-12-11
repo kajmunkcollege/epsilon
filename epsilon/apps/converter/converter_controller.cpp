@@ -174,9 +174,6 @@ PickerController::PickerController(ConverterController* converterController)
       m_converterController(converterController),
       m_mode(PickerMode::Category),
       m_selectedRow(0) {
-  for (int i = 0; i < k_maxNumberOfCells; i++) {
-    m_cells[i].label()->setParentResponder(&m_selectableListView);
-  }
 }
 
 void PickerController::configure(PickerMode mode, int selectedRow) {
