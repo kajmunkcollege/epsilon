@@ -2,6 +2,8 @@
 
 #include <poincare/circuit_breaker_checkpoint.h>
 
+#include <cmath>
+
 #include "../app.h"
 
 using namespace Poincare;
@@ -65,7 +67,22 @@ void AdditionalResultsController::openAdditionalResults(
       tailController = nullptr;
     }
   }
-  if (mainController) {
+  bool canConvert = false;
+  double conversionValue = 0.0;
+  if (type.convert && !approximateOutput.isNonReal() &&
+      !approximateOutput.isBoolean() && !approximateOutput.isMatrix() &&
+      !approximateOutput.isPoint() && !approximateOutput.hasUnit()) {
+    conversionValue = approximateOutput.approximateToRealScalar<double>(
+        UserParameters{.complexFormat = calculationPreferences.complexFormat,
+                       .angleUnit = calculationPreferences.angleUnit},
+        ApproximationPolicy{.optimize = false}, false);
+    canConvert = std::isfinite(conversionValue);
+  }
+  if (canConvert) {
+    m_menuController.setOptions(mainController, conversionValue);
+    App::app()->displayModalViewController(
+        &m_menuController, 0.f, 0.f, Escher::Metric::PopUpMarginsNoBottom);
+  } else if (mainController) {
     assert(mainController->numberOfRows() > 0);
     App::app()->displayModalViewController(
         mainController, 0.f, 0.f, Escher::Metric::PopUpMarginsNoBottom);

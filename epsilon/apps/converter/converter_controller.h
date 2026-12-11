@@ -1,0 +1,94 @@
+#pragma once
+
+#include <apps/i18n.h>
+#include <apps/shared/float_parameter_controller.h>
+#include <escher/buffer_text_view.h>
+#include <escher/menu_cell.h>
+#include <escher/message_text_view.h>
+#include <escher/selectable_list_view_controller.h>
+
+namespace Converter {
+
+enum class PickerMode : uint8_t { Category, From, To };
+
+class ConverterController;
+
+class PickerController
+    : public Escher::SelectableListViewController<Escher::SimpleListViewDataSource> {
+ public:
+  explicit PickerController(ConverterController* converterController);
+  void configure(PickerMode mode, int selectedRow);
+  const char* title() const override;
+  int numberOfRows() const override;
+  Escher::HighlightCell* reusableCell(int index) override;
+  int reusableCellCount() const override;
+  void fillCellForRow(Escher::HighlightCell* cell, int row) override;
+  bool handleEvent(Ion::Events::Event event) override;
+  void viewWillAppear() override;
+
+ private:
+  constexpr static int k_maxNumberOfCells = 11;
+  ConverterController* m_converterController;
+  Escher::MenuCell<Escher::MessageTextView> m_cells[k_maxNumberOfCells];
+  PickerMode m_mode;
+  int m_selectedRow;
+};
+
+class ConverterController
+    : public Shared::FloatParameterController<double> {
+ public:
+  explicit ConverterController(double initialValue);
+  void setPickerController(PickerController* pickerController) {
+    m_pickerController = pickerController;
+  }
+  const char* title() const override;
+  bool handleEvent(Ion::Events::Event event) override;
+  void viewWillAppear() override;
+
+  void pickerDidSelect(PickerMode mode, int row);
+  int selectedCategory() const { return m_category; }
+
+ protected:
+  int numberOfRows() const override;
+  int typeAtRow(int row) const override;
+  void fillCellForRow(Escher::HighlightCell* cell, int row) override;
+  KDCoordinate nonMemoizedRowHeight(int row) override;
+  void buttonAction() override;
+
+ private:
+  using ValueCell =
+      Escher::MenuCellWithEditableText<Escher::MessageTextView,
+                                       Escher::MessageTextView>;
+  using ChoiceCell =
+      Escher::MenuCell<Escher::MessageTextView, Escher::MessageTextView>;
+  using ResultCell =
+      Escher::MenuCell<Escher::MessageTextView,
+                       Escher::OneLineBufferTextView<KDFont::Size::Small>>;
+
+  constexpr static int k_choiceCellType = 2;
+  constexpr static int k_resultCellType = 3;
+
+  int reusableParameterCellCount(int type) const override;
+  Escher::HighlightCell* reusableParameterCell(int index,
+                                               int type) override;
+  Escher::TextField* textFieldOfCellAtIndex(Escher::HighlightCell* cell,
+                                            int index) override;
+  double parameterAtIndex(int index) override;
+  bool setParameterAtIndex(int parameterIndex, double value) override;
+
+  void openPicker(PickerMode mode);
+  void updateResult();
+  void reloadChoices();
+
+  double m_value;
+  int m_category;
+  int m_fromUnit;
+  int m_toUnit;
+  PickerController* m_pickerController;
+  ValueCell m_valueCell;
+  ChoiceCell m_choiceCells[3];
+  ResultCell m_resultCell;
+  char m_resultBuffer[64];
+};
+
+}  // namespace Converter

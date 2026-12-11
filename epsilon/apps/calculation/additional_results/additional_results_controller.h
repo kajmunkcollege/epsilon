@@ -1,6 +1,7 @@
 #pragma once
 
 #include "additional_results_type.h"
+#include "additional_results_menu_controller.h"
 #include "complex_list_controller.h"
 #include "function_list_controller.h"
 #include "integer_list_controller.h"
@@ -63,6 +64,7 @@ class AdditionalResultsController {
   IntegerListController m_integerController;
   RationalListController m_rationalController;
   ScientificNotationListController m_scientificNotationListController;
+  AdditionalResultsMenuController m_menuController;
 };
 
 }  // namespace Calculation

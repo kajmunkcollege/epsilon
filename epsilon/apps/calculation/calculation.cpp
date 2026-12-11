@@ -1,6 +1,7 @@
 #include "calculation.h"
 
 #include <poincare/cas.h>
+#include <cmath>
 #include <poincare/exception_checkpoint.h>
 #include <poincare/helpers/expression_equal_sign.h>
 #include <poincare/src/expression/projection.h>
@@ -343,6 +344,19 @@ AdditionalResultsType Calculation::additionalResultsType() {
           AdditionalResultsType::AdditionalResultsForExpressions(
               i, e, a, m_calculationPreferences,
               GlobalContextAccessor::Context());
+      if (!AdditionalResultsType::ForbidAdditionalResults(i, e, a) &&
+          !a.isNonReal() && !a.isBoolean() && !a.isMatrix() && !a.isPoint() &&
+          !a.hasUnit()) {
+        double value = a.approximateToRealScalar<double>(
+            UserParameters{
+                .complexFormat = m_calculationPreferences.complexFormat,
+                .angleUnit = m_calculationPreferences.angleUnit},
+            ApproximationPolicy{.optimize = false}, false);
+        if (std::isfinite(value)) {
+          m_additionalResultsType.convert = true;
+          m_additionalResultsType.empty = false;
+        }
+      }
     }
   }
   assert(!m_additionalResultsType.isUninitialized());

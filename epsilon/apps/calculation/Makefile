@@ -6,6 +6,7 @@ SOURCES_apps += $(addprefix $(PATH_apps)/calculation/, \
   calculation_store.cpp \
 $(addsuffix :-test, \
   additional_results/additional_results_controller.cpp \
+  additional_results/additional_results_menu_controller.cpp \
   additional_results/chained_expressions_list_controller.cpp \
   additional_results/complex_graph_cell.cpp \
   additional_results/complex_list_controller.cpp \
