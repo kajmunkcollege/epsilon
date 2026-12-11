@@ -7,7 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdio>
+#include <stdio.h>
 
 #include "app.h"
 
@@ -423,7 +423,7 @@ void ConverterController::updateResult() {
       result, number, sizeof(number),
       Ion::Display::Width / KDFont::GlyphWidth(KDFont::Size::Small), 10,
       Preferences::PrintFloatMode::Decimal);
-  std::snprintf(m_resultBuffer, sizeof(m_resultBuffer), "%s %s", number,
+  snprintf(m_resultBuffer, sizeof(m_resultBuffer), "%s %s", number,
                 to.symbol);
   if (std::isfinite(result)) {
     m_resultCell.subLabel()->setText(m_resultBuffer);
