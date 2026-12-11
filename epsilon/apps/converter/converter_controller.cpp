@@ -205,10 +205,10 @@ int PickerController::reusableCellCount() const {
 }
 
 void PickerController::fillCellForRow(HighlightCell* cell, int row) {
-  MenuCell<MessageTextView>* menuCell =
-      static_cast<MenuCell<MessageTextView>*>(cell);
+  PickerCell* menuCell = static_cast<PickerCell*>(cell);
   if (m_mode == PickerMode::Category) {
-    menuCell->label()->setMessage(UnitGroupAtIndex(row).title);
+    menuCell->label()->setText(
+        I18n::translate(UnitGroupAtIndex(row).title));
   } else {
     const UnitGroup& group =
         UnitGroupAtIndex(m_converterController->selectedCategory());
