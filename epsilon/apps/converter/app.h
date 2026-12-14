@@ -3,6 +3,8 @@
 #include <escher/app.h>
 #include <escher/stack_view_controller.h>
 
+#include <assert.h>
+
 #include "converter_controller.h"
 
 namespace Converter {
@@ -34,6 +36,11 @@ class App : public Escher::App {
   };
 
   static App* app() { return static_cast<App*>(Escher::App::app()); }
+  int numberOfTimers() override { return 1; }
+  Escher::Timer* timerAtIndex(int i) override {
+    assert(i == 0);
+    return &m_converterController;
+  }
   Snapshot* snapshot() {
     return static_cast<Snapshot*>(Escher::App::snapshot());
   }

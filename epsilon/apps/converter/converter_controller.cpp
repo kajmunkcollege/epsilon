@@ -233,12 +233,14 @@ bool PickerController::handleEvent(Ion::Events::Event event) {
 
 ConverterController::ConverterController(double initialValue)
     : Shared::FloatParameterController<double>(nullptr),
+      Escher::Timer(1500 / Escher::Timer::TickDuration),
       m_value(initialValue),
       m_category(1),
       m_fromUnit(2),
       m_toUnit(5),
       m_pickerController(nullptr),
       m_resultIsValid(false),
+      m_copyFeedbackActive(false),
       m_resultBuffer{} {
   m_valueCell.setParentResponder(&m_selectableListView);
   m_valueCell.setDelegate(this);
@@ -281,7 +283,8 @@ void ConverterController::fillCellForRow(HighlightCell* cell, int row) {
     ChoiceCell* myCell = static_cast<ChoiceCell*>(cell);
     if (row == 1) {
       myCell->label()->setMessage(I18n::Message::ConvertCategory);
-      myCell->subLabel()->setMessage(UnitGroupAtIndex(m_category).title);
+      myCell->subLabel()->setText(
+          I18n::translate(UnitGroupAtIndex(m_category).title));
     } else if (row == 2) {
       myCell->label()->setMessage(I18n::Message::ConvertFrom);
       myCell->subLabel()->setText(
@@ -449,11 +452,25 @@ void ConverterController::updateResult() {
 }
 
 void ConverterController::buttonAction() {
-  if (!m_resultIsValid) {
+  if (!m_resultIsValid || m_copyFeedbackActive) {
     return;
   }
   Escher::Clipboard::SharedClipboard()->storeText(m_resultBuffer);
   Ion::Clipboard::sendBufferToSystemClipboard();
+  m_copyFeedbackActive = true;
+  m_okButton.setMessage(I18n::Message::ConvertCopied);
+  m_okButton.setStyle(Escher::ButtonCell::Style::EmbossedGray);
+  reset();
+}
+
+bool ConverterController::fire() {
+  if (!m_copyFeedbackActive) {
+    return false;
+  }
+  m_copyFeedbackActive = false;
+  m_okButton.setMessage(I18n::Message::Copy);
+  m_okButton.setStyle(Escher::ButtonCell::Style::EmbossedLight);
+  return true;
 }
 
 }  // namespace Converter

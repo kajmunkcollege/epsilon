@@ -7,6 +7,7 @@
 #include <escher/menu_cell_with_editable_text.h>
 #include <escher/message_text_view.h>
 #include <escher/selectable_list_view_controller.h>
+#include <escher/timer.h>
 
 namespace Converter {
 
@@ -37,14 +38,17 @@ class PickerController
   int m_selectedRow;
 };
 
-class ConverterController
-    : public Shared::FloatParameterController<double> {
+class ConverterController : public Shared::FloatParameterController<double>,
+                            public Escher::Timer {
  public:
   explicit ConverterController(double initialValue);
   void setPickerController(PickerController* pickerController) {
     m_pickerController = pickerController;
   }
   const char* title() const override;
+  Escher::ViewController::TitlesDisplay titlesDisplay() const override {
+    return Escher::ViewController::TitlesDisplay::NeverDisplayOwnTitle;
+  }
   bool handleEvent(Ion::Events::Event event) override;
   void viewWillAppear() override;
 
@@ -64,7 +68,9 @@ class ConverterController
       Escher::MenuCellWithEditableText<Escher::MessageTextView,
                                        Escher::MessageTextView>;
   using ChoiceCell =
-      Escher::MenuCell<Escher::MessageTextView, Escher::MessageTextView>;
+      Escher::MenuCell<
+          Escher::MessageTextView,
+          Escher::OneLineBufferTextView<KDFont::Size::Small>>;
   using ResultCell =
       Escher::MenuCell<Escher::MessageTextView,
                        Escher::OneLineBufferTextView<KDFont::Size::Small>>;
@@ -83,6 +89,7 @@ class ConverterController
   void openPicker(PickerMode mode);
   void updateResult();
   void reloadChoices();
+  bool fire() override;
 
   double m_value;
   int m_category;
@@ -93,6 +100,7 @@ class ConverterController
   ChoiceCell m_choiceCells[3];
   ResultCell m_resultCell;
   bool m_resultIsValid;
+  bool m_copyFeedbackActive;
   char m_resultBuffer[64];
 };
 

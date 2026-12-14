@@ -78,16 +78,16 @@ void AdditionalResultsController::openAdditionalResults(
         ApproximationPolicy{.optimize = false}, false);
     canConvert = std::isfinite(conversionValue);
   }
-  if (canConvert && mainController) {
-    mainController->setConvertValue(conversionValue);
-  }
-  if (mainController && mainController->numberOfRows() > 0) {
-    App::app()->displayModalViewController(
-        mainController, 0.f, 0.f, Escher::Metric::PopUpMarginsNoBottom);
-  } else if (canConvert) {
-    m_menuController.setOptions(nullptr, conversionValue);
+  if (canConvert) {
+    if (mainController && mainController->numberOfRows() == 0) {
+      mainController = nullptr;
+    }
+    m_menuController.setOptions(mainController, conversionValue);
     App::app()->displayModalViewController(
         &m_menuController, 0.f, 0.f, Escher::Metric::PopUpMarginsNoBottom);
+  } else if (mainController && mainController->numberOfRows() > 0) {
+    App::app()->displayModalViewController(
+        mainController, 0.f, 0.f, Escher::Metric::PopUpMarginsNoBottom);
   }
 }
 

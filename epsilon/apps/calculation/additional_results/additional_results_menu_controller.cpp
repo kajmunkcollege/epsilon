@@ -25,7 +25,9 @@ void AdditionalResultsMenuController::setOptions(
     ExpressionsListController* additionalResults, double conversionValue) {
   m_additionalResults = additionalResults;
   m_conversionValue = conversionValue;
-  // Data is refreshed in viewWillAppear, once this controller is active.
+  // Rebuild the list when the modal is laid out, not while it is hidden.
+  m_selectableListView.selectRow(-1);
+  m_selectableListView.resetSizeAndOffsetMemoization();
 }
 
 const char* AdditionalResultsMenuController::title() const {
@@ -61,14 +63,6 @@ void AdditionalResultsMenuController::fillCellForRow(HighlightCell* cell,
 KDCoordinate AdditionalResultsMenuController::nonMemoizedRowHeight(int row) {
   MenuCell<MessageTextView> tempCell;
   return protectedNonMemoizedRowHeight(&tempCell, row);
-}
-
-void AdditionalResultsMenuController::viewWillAppear() {
-  ViewController::viewWillAppear();
-  selectRow(0);
-  // Restore the selected cell without changing the first responder while the
-  // modal transition is still being prepared.
-  m_selectableListView.reloadData(false);
 }
 
 bool AdditionalResultsMenuController::handleEvent(Ion::Events::Event event) {
