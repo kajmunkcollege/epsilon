@@ -149,15 +149,15 @@ constexpr Unit k_angleUnits[] = {
     {"turn", 6.283185307179586, 0}};
 
 constexpr UnitGroup k_unitGroups[] = {
-    {I18n::Message::ConvertLength, k_lengthUnits, 14, 4, 6},
+    {I18n::Message::ConvertLength, k_lengthUnits, 14, 4, 7},
     {I18n::Message::ConvertMass, k_massUnits, 11, 4, 8},
-    {I18n::Message::ConvertTime, k_timeUnits, 11, 3, 5},
+    {I18n::Message::ConvertTime, k_timeUnits, 11, 5, 4},
     {I18n::Message::ConvertArea, k_areaUnits, 10, 2, 6},
     {I18n::Message::ConvertVolume, k_volumeUnits, 14, 2, 11},
     {I18n::Message::ConvertTemperature, k_temperatureUnits, 3, 0, 1},
     {I18n::Message::ConvertSpeed, k_speedUnits, 7, 1, 2},
-    {I18n::Message::ConvertPressure, k_pressureUnits, 10, 1, 8},
-    {I18n::Message::ConvertEnergy, k_energyUnits, 10, 1, 6},
+    {I18n::Message::ConvertPressure, k_pressureUnits, 10, 3, 8},
+    {I18n::Message::ConvertEnergy, k_energyUnits, 10, 6, 2},
     {I18n::Message::ConvertPower, k_powerUnits, 6, 1, 3},
     {I18n::Message::ConvertAngle, k_angleUnits, 6, 0, 1}};
 
@@ -262,13 +262,16 @@ ConverterController::ConverterController(double initialValue,
       Escher::Timer(1500 / Escher::Timer::TickDuration),
       m_value(initialValue),
       m_category(1),
-      m_fromUnit(2),
-      m_toUnit(5),
+      m_fromUnit(0),
+      m_toUnit(0),
       m_pickerController(nullptr),
       m_resultIsValid(false),
       m_copyFeedbackActive(false),
       m_resultBuffer{},
       m_copyBuffer{} {
+  const UnitGroup& defaultGroup = UnitGroupAtIndex(m_category);
+  m_fromUnit = defaultGroup.defaultFrom;
+  m_toUnit = defaultGroup.defaultTo;
   m_valueCell.setParentResponder(&m_selectableListView);
   m_valueCell.setDelegate(this);
   m_okButton.setMessage(I18n::Message::Copy);
