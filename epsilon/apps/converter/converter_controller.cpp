@@ -36,7 +36,7 @@ struct UnitGroup {
 
 constexpr Unit k_lengthUnits[] = {
     {"nm", 1e-9, 0},
-    {"µm", 1e-6, 0},
+    {"μm", 1e-6, 0},
     {"mm", 0.001, 0},
     {"cm", 0.01, 0},
     {"m", 1, 0},
@@ -51,7 +51,7 @@ constexpr Unit k_lengthUnits[] = {
     {"pc", 3.0856775814913673e16, 0}};
 constexpr Unit k_massUnits[] = {
     {"ng", 1e-12, 0},
-    {"µg", 1e-9, 0},
+    {"μg", 1e-9, 0},
     {"mg", 1e-6, 0},
     {"g", 0.001, 0},
     {"kg", 1, 0},
@@ -63,7 +63,7 @@ constexpr Unit k_massUnits[] = {
     {"UK ton", 1016.0469088, 0}};
 constexpr Unit k_timeUnits[] = {
     {"ns", 1e-9, 0},
-    {"µs", 1e-6, 0},
+    {"μs", 1e-6, 0},
     {"ms", 0.001, 0},
     {"s", 1, 0},
     {"min", 60, 0},
@@ -85,7 +85,7 @@ constexpr Unit k_areaUnits[] = {
     {"acre", 4046.8564224, 0},
     {"mi²", 2589988.110336, 0}};
 constexpr Unit k_volumeUnits[] = {
-    {"µL", 1e-6, 0},
+    {"μL", 1e-6, 0},
     {"mL", 0.001, 0},
     {"L", 1, 0},
     {"m³", 1000, 0},
@@ -171,17 +171,6 @@ const UnitGroup& UnitGroupAtIndex(int index) {
 bool FindUnitBySymbol(const char* symbol, int* category, int* unit) {
   if (symbol == nullptr || symbol[0] == '\0') {
     return false;
-  }
-  // Poincare internally uses the Greek mu (μ); show the micro sign (µ)
-  // in the converter's unit list.
-  if (strcmp(symbol, "μm") == 0) {
-    symbol = "µm";
-  } else if (strcmp(symbol, "μg") == 0) {
-    symbol = "µg";
-  } else if (strcmp(symbol, "μs") == 0) {
-    symbol = "µs";
-  } else if (strcmp(symbol, "μL") == 0) {
-    symbol = "µL";
   }
   for (int i = 0; i < k_numberOfUnitGroups; i++) {
     const UnitGroup& group = UnitGroupAtIndex(i);
