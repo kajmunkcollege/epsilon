@@ -52,8 +52,10 @@ ExpressionsListController::ExpressionsListController(
 void ExpressionsListController::setConvertValue(double value) {
   m_convertValue = value;
   m_hasConvertAction = true;
+  // The list is reloaded when its inner controller becomes first responder.
+  // Do not reload it here: it is still hidden and may steal focus from the
+  // currently displayed controller.
   m_listController.selectableListView()->resetSizeAndOffsetMemoization();
-  m_listController.selectableListView()->reloadData();
 }
 
 bool ExpressionsListController::handleEvent(Ion::Events::Event event) {
