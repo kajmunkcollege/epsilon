@@ -18,6 +18,9 @@ class UnitListController : public ExpressionsListController {
   void viewDidDisappear() override;
 
   int typeAtRow(int row) const override {
+    if (isConvertRow(row)) {
+      return k_convertCellType;
+    }
     return row < m_numberOfExpressionCells ? k_expressionCellType
                                            : k_bufferCellType;
   }
@@ -43,6 +46,11 @@ class UnitListController : public ExpressionsListController {
   using BufferCell =
       Escher::MenuCell<Escher::OneLineBufferTextView<KDFont::Size::Large>,
                        Escher::MessageTextView>;
+
+  bool isConvertRow(int row) const override {
+    return hasConvertAction() &&
+           row == m_numberOfExpressionCells + m_numberOfBufferCells;
+  }
 
   I18n::Message messageAtIndex(int index) override;
   void fillBufferCellAtIndex(BufferCell* bufferCell, int index);

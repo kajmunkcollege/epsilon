@@ -145,7 +145,11 @@ HighlightCell* ExpressionsListController::reusableCell(int index, int type) {
 }
 
 KDCoordinate ExpressionsListController::convertRowHeight() {
-  return protectedNonMemoizedRowHeight(&m_convertCell, 0);
+  // Do not call protectedNonMemoizedRowHeight here: it dispatches
+  // fillCellForRow virtually, where row 0 is an expression cell.
+  m_convertCell.initSize(m_width);
+  fillConvertCell(&m_convertCell);
+  return m_convertCell.minimalSizeForOptimalDisplay().height();
 }
 
 void ExpressionsListController::fillConvertCell(HighlightCell* cell) {

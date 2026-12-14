@@ -22,6 +22,9 @@ UnitListController::UnitListController(
       m_SIValue(0.0) {}
 
 int UnitListController::reusableCellCount(int type) const {
+  if (type == k_convertCellType) {
+    return ExpressionsListController::reusableCellCount(type);
+  }
   if (type == k_expressionCellType) {
     return m_numberOfExpressionCells;
   }
@@ -39,6 +42,9 @@ void UnitListController::viewDidDisappear() {
 }
 
 HighlightCell* UnitListController::reusableCell(int index, int type) {
+  if (type == k_convertCellType) {
+    return ExpressionsListController::reusableCell(index, type);
+  }
   if (type == k_expressionCellType) {
     return ExpressionsListController::reusableCell(index, type);
   }
@@ -47,6 +53,9 @@ HighlightCell* UnitListController::reusableCell(int index, int type) {
 }
 
 KDCoordinate UnitListController::nonMemoizedRowHeight(int row) {
+  if (isConvertRow(row)) {
+    return convertRowHeight();
+  }
   if (typeAtRow(row) == k_expressionCellType) {
     return ExpressionsListController::nonMemoizedRowHeight(row);
   }
@@ -56,7 +65,7 @@ KDCoordinate UnitListController::nonMemoizedRowHeight(int row) {
 }
 
 void UnitListController::fillCellForRow(HighlightCell* cell, int row) {
-  if (typeAtRow(row) == k_expressionCellType) {
+  if (isConvertRow(row) || typeAtRow(row) == k_expressionCellType) {
     return ExpressionsListController::fillCellForRow(cell, row);
   }
   assert(typeAtRow(row) == k_bufferCellType);
@@ -66,7 +75,8 @@ void UnitListController::fillCellForRow(HighlightCell* cell, int row) {
 }
 
 int UnitListController::numberOfRows() const {
-  return m_numberOfExpressionCells + m_numberOfBufferCells;
+  return m_numberOfExpressionCells + m_numberOfBufferCells +
+         (hasConvertAction() ? 1 : 0);
 }
 
 void UnitListController::computeAdditionalResults(
