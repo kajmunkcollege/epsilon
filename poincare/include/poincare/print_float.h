@@ -70,7 +70,7 @@ class PrintFloat {
    * small, the text representing the float is empty.
    * ConvertFloatToText returns the number of characters that have been written
    * in buffer (excluding the last \0 character). */
-  enum class DecimalModeThreshold { Default, Small };
+  enum class DecimalModeThreshold { Default, Small, None };
 
   template <class T>
   static TextLengths ConvertFloatToText(
@@ -85,6 +85,9 @@ class PrintFloat {
   template <class T>
   constexpr static T DecimalModeMinimalValue(
       DecimalModeThreshold threshold = DecimalModeThreshold::Default) {
+    if (threshold == DecimalModeThreshold::None) {
+      return 0;
+    }
     if (threshold == DecimalModeThreshold::Small) {
       return sizeof(T) == sizeof(double) ? 1e-5 : 1e-5f;
     }

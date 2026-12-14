@@ -477,7 +477,8 @@ void ConverterController::updateResult() {
   PrintFloat::ConvertFloatToText<double>(
       result, number, sizeof(number),
       Ion::Display::Width / KDFont::GlyphWidth(KDFont::Size::Small), 10,
-      Preferences::PrintFloatMode::Decimal);
+      Preferences::PrintFloatMode::Decimal,
+      PrintFloat::DecimalModeThreshold::None);
   char* copyCursor = m_copyBuffer;
   char* copyEnd = m_copyBuffer + sizeof(m_copyBuffer) - 1;
   const char* numberCursor = number;
