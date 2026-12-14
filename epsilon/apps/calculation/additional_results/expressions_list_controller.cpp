@@ -47,8 +47,6 @@ ExpressionsListController::ExpressionsListController(
         m_listController.selectableListView());
     m_cells[i].setHighlightWholeCell(highlightWholeCells);
   }
-  m_convertCell.label()->setParentResponder(
-      m_listController.selectableListView());
 }
 
 void ExpressionsListController::setConvertValue(double value) {
