@@ -1,5 +1,6 @@
 #include "converter_controller.h"
 
+#include <apps/apps_container.h>
 #include <apps/i18n.h>
 #include <escher/clipboard.h>
 #include <ion/clipboard.h>
@@ -395,6 +396,12 @@ bool ConverterController::setParameterAtIndex(int parameterIndex,
 
 bool ConverterController::handleEvent(Ion::Events::Event event) {
   if (event == Ion::Events::Back && stackController()->depth() == 1) {
+    Escher::App::Snapshot* returnSnapshot =
+        App::app()->snapshot()->returnAppSnapshot();
+    if (returnSnapshot) {
+      AppsContainer::sharedAppsContainer()->switchToBuiltinApp(returnSnapshot);
+      return true;
+    }
     return false;
   }
   if (event == Ion::Events::OK || event == Ion::Events::EXE) {

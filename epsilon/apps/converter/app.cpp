@@ -30,6 +30,7 @@ void App::Snapshot::reset() {
   m_initialValue = 1.0;
   m_hasInitialValue = false;
   m_initialUnitSymbol[0] = '\0';
+  m_returnAppSnapshot = nullptr;
 }
 
 App::App(Snapshot* snapshot)

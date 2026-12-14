@@ -1,6 +1,7 @@
 #pragma once
 
 #include <apps/i18n.h>
+#include <escher/chevron_view.h>
 #include <escher/list_view_data_source.h>
 #include <escher/selectable_list_view.h>
 #include <escher/selectable_list_view_data_source.h>
@@ -25,7 +26,7 @@ class ExpressionsListController
       Escher::SelectableListViewDelegate* delegate = nullptr);
   virtual ~ExpressionsListController() = default;
   void tidy();
-  void setConvertValue(double value);
+  void setConvertValue(double value, const char* unitSymbol);
 
   void setCalculationPreferences(
       Poincare::Preferences::CalculationPreferences calculationPreferences) {
@@ -88,9 +89,11 @@ class ExpressionsListController
   mutable Poincare::Layout m_approximatedLayouts[k_maxNumberOfRows];
   bool m_isStrictlyEqual[k_maxNumberOfRows];
   AdditionalResultCell m_cells[k_maxNumberOfRows];
-  Escher::MenuCell<Escher::MessageTextView> m_convertCell;
+  Escher::MenuCell<Escher::MessageTextView, Escher::EmptyCellWidget,
+                   Escher::ChevronView> m_convertCell;
   bool m_hasConvertAction = false;
   double m_convertValue = 0.0;
+  char m_convertUnit[16] = {};
 
   class InnerListController : public ViewController {
    public:

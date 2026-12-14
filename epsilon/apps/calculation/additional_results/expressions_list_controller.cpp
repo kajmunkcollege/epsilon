@@ -49,8 +49,18 @@ ExpressionsListController::ExpressionsListController(
   }
 }
 
-void ExpressionsListController::setConvertValue(double value) {
+void ExpressionsListController::setConvertValue(double value,
+                                                const char* unitSymbol) {
   m_convertValue = value;
+  int i = 0;
+  if (unitSymbol) {
+    while (i < static_cast<int>(sizeof(m_convertUnit)) - 1 &&
+           unitSymbol[i]) {
+      m_convertUnit[i] = unitSymbol[i];
+      i++;
+    }
+  }
+  m_convertUnit[i] = '\0';
   m_hasConvertAction = true;
   // The list is reloaded when its inner controller becomes first responder.
   // Do not reload it here: it is still hidden and may steal focus from the
@@ -59,12 +69,16 @@ void ExpressionsListController::setConvertValue(double value) {
 }
 
 bool ExpressionsListController::handleEvent(Ion::Events::Event event) {
-  if (event == Ion::Events::OK || event == Ion::Events::EXE) {
-    assert(selectedRow() >= 0);
-    if (isConvertRow(selectedRow())) {
+  if (isConvertRow(selectedRow())) {
+    if (event == Ion::Events::OK || event == Ion::Events::EXE ||
+        event == Ion::Events::Right) {
       openConverter();
       return true;
     }
+    return false;
+  }
+  if (event == Ion::Events::OK || event == Ion::Events::EXE) {
+    assert(selectedRow() >= 0);
     HighlightCell* cell =
         m_listController.selectableListView()->cell(selectedRow());
     Layout layout = layoutAtIndex(cell, selectedRow());
@@ -135,7 +149,8 @@ KDCoordinate ExpressionsListController::convertRowHeight() {
 }
 
 void ExpressionsListController::fillConvertCell(HighlightCell* cell) {
-  static_cast<MenuCell<MessageTextView>*>(cell)
+  static_cast<
+      MenuCell<MessageTextView, EmptyCellWidget, ChevronView>*>(cell)
       ->label()->setMessage(I18n::Message::Convert);
 }
 
@@ -257,7 +272,9 @@ void ExpressionsListController::openConverter() {
     Escher::App::Snapshot* snapshot = container->appSnapshotAtIndex(i);
     if (snapshot->descriptor()->name() == I18n::Message::ConverterApp) {
       static_cast<Converter::App::Snapshot*>(snapshot)->setInitialValue(
-          m_convertValue);
+          m_convertValue,
+          m_convertUnit[0] == '\0' ? nullptr : m_convertUnit,
+          App::app()->snapshot());
       container->switchToBuiltinApp(snapshot);
       return;
     }

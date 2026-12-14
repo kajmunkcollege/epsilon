@@ -1,6 +1,7 @@
 #pragma once
 
 #include <apps/i18n.h>
+#include <escher/chevron_view.h>
 #include <escher/list_view_data_source.h>
 #include <escher/menu_cell.h>
 #include <escher/message_text_view.h>
@@ -11,8 +12,6 @@
 
 namespace Calculation {
 
-class ExpressionsListController;
-
 class AdditionalResultsMenuController
     : public Escher::ViewController,
       public Escher::StandardMemoizedListViewDataSource,
@@ -20,8 +19,7 @@ class AdditionalResultsMenuController
       public Escher::SelectableListViewDelegate {
  public:
   AdditionalResultsMenuController();
-  void setOptions(ExpressionsListController* additionalResults,
-                  double conversionValue, const char* conversionUnit);
+  void setOptions(double conversionValue, const char* conversionUnit);
 
   Escher::View* view() override { return &m_selectableListView; }
   const char* title() const override;
@@ -39,8 +37,8 @@ class AdditionalResultsMenuController
   void openConverter();
 
   Escher::SelectableListView m_selectableListView;
-  Escher::MenuCell<Escher::MessageTextView> m_cells[2];
-  ExpressionsListController* m_additionalResults;
+  Escher::MenuCell<Escher::MessageTextView, Escher::EmptyCellWidget,
+                   Escher::ChevronView> m_cell;
   double m_conversionValue;
   char m_conversionUnit[16];
 };

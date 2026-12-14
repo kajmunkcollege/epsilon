@@ -139,15 +139,20 @@ void AdditionalResultsController::openAdditionalResults(
         ApproximationPolicy{.optimize = false}, hasUnit);
     canConvert = std::isfinite(conversionValue);
   }
+  if (mainController && mainController->numberOfRows() == 0) {
+    mainController = nullptr;
+  }
   if (canConvert) {
-    if (mainController && mainController->numberOfRows() == 0) {
-      mainController = nullptr;
+    if (mainController) {
+      mainController->setConvertValue(conversionValue, conversionUnit);
+      App::app()->displayModalViewController(
+          mainController, 0.f, 0.f, Escher::Metric::PopUpMarginsNoBottom);
+    } else {
+      m_menuController.setOptions(conversionValue, conversionUnit);
+      App::app()->displayModalViewController(
+          &m_menuController, 0.f, 0.f, Escher::Metric::PopUpMarginsNoBottom);
     }
-    m_menuController.setOptions(mainController, conversionValue,
-                                 conversionUnit);
-    App::app()->displayModalViewController(
-        &m_menuController, 0.f, 0.f, Escher::Metric::PopUpMarginsNoBottom);
-  } else if (mainController && mainController->numberOfRows() > 0) {
+  } else if (mainController) {
     App::app()->displayModalViewController(
         mainController, 0.f, 0.f, Escher::Metric::PopUpMarginsNoBottom);
   }
