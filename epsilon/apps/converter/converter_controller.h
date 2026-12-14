@@ -41,7 +41,9 @@ class PickerController
 class ConverterController : public Shared::FloatParameterController<double>,
                             public Escher::Timer {
  public:
-  explicit ConverterController(double initialValue);
+  explicit ConverterController(double initialValue,
+                               const char* initialUnitSymbol = nullptr);
+  static bool supportsUnitSymbol(const char* symbol);
   void setPickerController(PickerController* pickerController) {
     m_pickerController = pickerController;
   }
@@ -102,6 +104,7 @@ class ConverterController : public Shared::FloatParameterController<double>,
   bool m_resultIsValid;
   bool m_copyFeedbackActive;
   char m_resultBuffer[64];
+  char m_copyBuffer[64];
 };
 
 }  // namespace Converter

@@ -6,6 +6,8 @@
 #include <escher/app.h>
 #include <escher/metric.h>
 
+#include <string.h>
+
 #include "../app.h"
 #include "expressions_list_controller.h"
 
@@ -17,14 +19,24 @@ AdditionalResultsMenuController::AdditionalResultsMenuController()
     : ViewController(nullptr),
       m_selectableListView(this, this, this, this),
       m_additionalResults(nullptr),
-      m_conversionValue(0.0) {
+      m_conversionValue(0.0),
+      m_conversionUnit{} {
   m_selectableListView.resetMargins();
 }
 
 void AdditionalResultsMenuController::setOptions(
-    ExpressionsListController* additionalResults, double conversionValue) {
+    ExpressionsListController* additionalResults, double conversionValue,
+    const char* conversionUnit) {
   m_additionalResults = additionalResults;
   m_conversionValue = conversionValue;
+  size_t i = 0;
+  if (conversionUnit) {
+    while (i < sizeof(m_conversionUnit) - 1 && conversionUnit[i]) {
+      m_conversionUnit[i] = conversionUnit[i];
+      i++;
+    }
+  }
+  m_conversionUnit[i] = '\0';
   // Rebuild the list when the modal is laid out, not while it is hidden.
   m_selectableListView.selectRow(-1);
   m_selectableListView.resetSizeAndOffsetMemoization();
@@ -93,7 +105,8 @@ void AdditionalResultsMenuController::openConverter() {
     Escher::App::Snapshot* snapshot = container->appSnapshotAtIndex(i);
     if (snapshot->descriptor()->name() == I18n::Message::ConverterApp) {
       static_cast<Converter::App::Snapshot*>(snapshot)->setInitialValue(
-          m_conversionValue);
+          m_conversionValue,
+          m_conversionUnit[0] == '\0' ? nullptr : m_conversionUnit);
       container->switchToBuiltinApp(snapshot);
       return;
     }

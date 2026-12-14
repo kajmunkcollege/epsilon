@@ -345,13 +345,13 @@ AdditionalResultsType Calculation::additionalResultsType() {
               i, e, a, m_calculationPreferences,
               GlobalContextAccessor::Context());
       if (!AdditionalResultsType::ForbidAdditionalResults(i, e, a) &&
-          !a.isNonReal() && !a.isBoolean() && !a.isMatrix() && !a.isPoint() &&
-          !a.hasUnit()) {
+          !a.isNonReal() && !a.isBoolean() && !a.isMatrix() && !a.isPoint()) {
         double value = a.approximateToRealScalar<double>(
             UserParameters{
                 .complexFormat = m_calculationPreferences.complexFormat,
-                .angleUnit = m_calculationPreferences.angleUnit},
-            ApproximationPolicy{.optimize = false}, false);
+                .angleUnit = m_calculationPreferences.angleUnit,
+                .context = GlobalContextAccessor::Context()},
+            ApproximationPolicy{.optimize = false}, a.hasUnit());
         if (std::isfinite(value)) {
           m_additionalResultsType.convert = true;
           m_additionalResultsType.empty = false;

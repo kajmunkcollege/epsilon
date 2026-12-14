@@ -23,16 +23,28 @@ class App : public Escher::App {
     App* unpack(Escher::Container* container) override;
     const Descriptor* descriptor() const override;
     void reset() override;
-    void setInitialValue(double value) {
+    void setInitialValue(double value, const char* unitSymbol = nullptr) {
       m_initialValue = value;
       m_hasInitialValue = true;
+      int i = 0;
+      if (unitSymbol) {
+        while (i < static_cast<int>(sizeof(m_initialUnitSymbol)) - 1 &&
+               unitSymbol[i]) {
+          m_initialUnitSymbol[i] = unitSymbol[i];
+          i++;
+        }
+      }
+      m_initialUnitSymbol[i] = '\0';
     }
     double initialValue() const { return m_initialValue; }
     bool hasInitialValue() const { return m_hasInitialValue; }
+    const char* initialUnitSymbol() const { return m_initialUnitSymbol; }
+    bool hasInitialUnit() const { return m_initialUnitSymbol[0] != '\0'; }
 
    private:
     double m_initialValue = 1.0;
     bool m_hasInitialValue = false;
+    char m_initialUnitSymbol[16] = {};
   };
 
   static App* app() { return static_cast<App*>(Escher::App::app()); }

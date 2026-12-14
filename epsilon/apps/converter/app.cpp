@@ -29,13 +29,17 @@ const App::Descriptor* App::Snapshot::descriptor() const {
 void App::Snapshot::reset() {
   m_initialValue = 1.0;
   m_hasInitialValue = false;
+  m_initialUnitSymbol[0] = '\0';
 }
 
 App::App(Snapshot* snapshot)
     : Escher::App(snapshot, &m_stackViewController),
       m_converterController(snapshot->hasInitialValue()
                                 ? snapshot->initialValue()
-                                : 1.0),
+                                : 1.0,
+                            snapshot->hasInitialUnit()
+                                ? snapshot->initialUnitSymbol()
+                                : nullptr),
       m_pickerController(&m_converterController),
       m_stackViewController(
           &m_modalViewController, &m_converterController,

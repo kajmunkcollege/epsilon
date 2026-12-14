@@ -35,16 +35,6 @@ class ButtonCell : public HighlightCell, public Responder {
   void setMessage(I18n::Message message) {
     m_messageTextView.setMessage(message);
   }
-  void setStyle(Style style) {
-    if (m_style == style) {
-      return;
-    }
-    m_style = style;
-    if (!bounds().isEmpty()) {
-      layoutSubviews(true);
-    }
-    markWholeFrameAsDirty();
-  }
 
  protected:
   constexpr static KDCoordinate k_lineThickness =

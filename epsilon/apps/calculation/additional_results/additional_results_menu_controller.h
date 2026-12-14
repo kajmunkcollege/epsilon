@@ -21,7 +21,7 @@ class AdditionalResultsMenuController
  public:
   AdditionalResultsMenuController();
   void setOptions(ExpressionsListController* additionalResults,
-                  double conversionValue);
+                  double conversionValue, const char* conversionUnit);
 
   Escher::View* view() override { return &m_selectableListView; }
   const char* title() const override;
@@ -42,6 +42,7 @@ class AdditionalResultsMenuController
   Escher::MenuCell<Escher::MessageTextView> m_cells[2];
   ExpressionsListController* m_additionalResults;
   double m_conversionValue;
+  char m_conversionUnit[16];
 };
 
 }  // namespace Calculation

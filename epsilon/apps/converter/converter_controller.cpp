@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <string.h>
 
 #include "app.h"
 
@@ -35,7 +36,7 @@ struct UnitGroup {
 
 constexpr Unit k_lengthUnits[] = {
     {"nm", 1e-9, 0},
-    {"um", 1e-6, 0},
+    {"µm", 1e-6, 0},
     {"mm", 0.001, 0},
     {"cm", 0.01, 0},
     {"m", 1, 0},
@@ -50,7 +51,7 @@ constexpr Unit k_lengthUnits[] = {
     {"pc", 3.0856775814913673e16, 0}};
 constexpr Unit k_massUnits[] = {
     {"ng", 1e-12, 0},
-    {"ug", 1e-9, 0},
+    {"µg", 1e-9, 0},
     {"mg", 1e-6, 0},
     {"g", 0.001, 0},
     {"kg", 1, 0},
@@ -62,7 +63,7 @@ constexpr Unit k_massUnits[] = {
     {"UK ton", 1016.0469088, 0}};
 constexpr Unit k_timeUnits[] = {
     {"ns", 1e-9, 0},
-    {"us", 1e-6, 0},
+    {"µs", 1e-6, 0},
     {"ms", 0.001, 0},
     {"s", 1, 0},
     {"min", 60, 0},
@@ -84,7 +85,7 @@ constexpr Unit k_areaUnits[] = {
     {"acre", 4046.8564224, 0},
     {"mi²", 2589988.110336, 0}};
 constexpr Unit k_volumeUnits[] = {
-    {"uL", 1e-6, 0},
+    {"µL", 1e-6, 0},
     {"mL", 0.001, 0},
     {"L", 1, 0},
     {"m³", 1000, 0},
@@ -167,7 +168,41 @@ const UnitGroup& UnitGroupAtIndex(int index) {
   return k_unitGroups[index];
 }
 
+bool FindUnitBySymbol(const char* symbol, int* category, int* unit) {
+  if (symbol == nullptr || symbol[0] == '\0') {
+    return false;
+  }
+  // Poincare internally uses the Greek mu (μ); show the micro sign (µ)
+  // in the converter's unit list.
+  if (strcmp(symbol, "μm") == 0) {
+    symbol = "µm";
+  } else if (strcmp(symbol, "μg") == 0) {
+    symbol = "µg";
+  } else if (strcmp(symbol, "μs") == 0) {
+    symbol = "µs";
+  } else if (strcmp(symbol, "μL") == 0) {
+    symbol = "µL";
+  }
+  for (int i = 0; i < k_numberOfUnitGroups; i++) {
+    const UnitGroup& group = UnitGroupAtIndex(i);
+    for (int j = 0; j < group.numberOfUnits; j++) {
+      if (strcmp(group.units[j].symbol, symbol) == 0) {
+        *category = i;
+        *unit = j;
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 }  // namespace
+
+bool ConverterController::supportsUnitSymbol(const char* symbol) {
+  int category;
+  int unit;
+  return FindUnitBySymbol(symbol, &category, &unit);
+}
 
 PickerController::PickerController(ConverterController* converterController)
     : SelectableListViewController(converterController),
@@ -231,7 +266,8 @@ bool PickerController::handleEvent(Ion::Events::Event event) {
   return false;
 }
 
-ConverterController::ConverterController(double initialValue)
+ConverterController::ConverterController(double initialValue,
+                                           const char* initialUnitSymbol)
     : Shared::FloatParameterController<double>(nullptr),
       Escher::Timer(1500 / Escher::Timer::TickDuration),
       m_value(initialValue),
@@ -241,10 +277,21 @@ ConverterController::ConverterController(double initialValue)
       m_pickerController(nullptr),
       m_resultIsValid(false),
       m_copyFeedbackActive(false),
-      m_resultBuffer{} {
+      m_resultBuffer{},
+      m_copyBuffer{} {
   m_valueCell.setParentResponder(&m_selectableListView);
   m_valueCell.setDelegate(this);
   m_okButton.setMessage(I18n::Message::Copy);
+  int initialCategory;
+  int initialUnit;
+  if (FindUnitBySymbol(initialUnitSymbol, &initialCategory, &initialUnit)) {
+    m_category = initialCategory;
+    m_fromUnit = initialUnit;
+    m_toUnit = UnitGroupAtIndex(m_category).defaultTo;
+    const Unit& from = UnitGroupAtIndex(m_category).units[m_fromUnit];
+    // initialValue is in SI base units. Restore the selected source unit.
+    m_value = (initialValue - from.offset) / from.scale;
+  }
   updateResult();
 }
 
@@ -425,6 +472,7 @@ void ConverterController::updateResult() {
   m_resultIsValid = std::isfinite(result);
   if (!m_resultIsValid) {
     m_resultBuffer[0] = 0;
+    m_copyBuffer[0] = 0;
     m_resultCell.subLabel()->setText("Undefined");
     return;
   }
@@ -434,9 +482,17 @@ void ConverterController::updateResult() {
       result, number, sizeof(number),
       Ion::Display::Width / KDFont::GlyphWidth(KDFont::Size::Small), 10,
       Preferences::PrintFloatMode::Decimal);
+  char* copyCursor = m_copyBuffer;
+  char* copyEnd = m_copyBuffer + sizeof(m_copyBuffer) - 1;
+  const char* numberCursor = number;
+  while (copyCursor < copyEnd && *numberCursor) {
+    *copyCursor++ = *numberCursor++;
+  }
+  *copyCursor = '\0';
+
   char* resultCursor = m_resultBuffer;
   char* resultEnd = m_resultBuffer + sizeof(m_resultBuffer) - 1;
-  const char* numberCursor = number;
+  numberCursor = number;
   while (resultCursor < resultEnd && *numberCursor) {
     *resultCursor++ = *numberCursor++;
   }
@@ -452,14 +508,13 @@ void ConverterController::updateResult() {
 }
 
 void ConverterController::buttonAction() {
-  if (!m_resultIsValid || m_copyFeedbackActive) {
+  if (!m_resultIsValid) {
     return;
   }
-  Escher::Clipboard::SharedClipboard()->storeText(m_resultBuffer);
+  Escher::Clipboard::SharedClipboard()->storeText(m_copyBuffer);
   Ion::Clipboard::sendBufferToSystemClipboard();
   m_copyFeedbackActive = true;
   m_okButton.setMessage(I18n::Message::ConvertCopied);
-  m_okButton.setStyle(Escher::ButtonCell::Style::EmbossedGray);
   reset();
 }
 
@@ -469,7 +524,6 @@ bool ConverterController::fire() {
   }
   m_copyFeedbackActive = false;
   m_okButton.setMessage(I18n::Message::Copy);
-  m_okButton.setStyle(Escher::ButtonCell::Style::EmbossedLight);
   return true;
 }
 
