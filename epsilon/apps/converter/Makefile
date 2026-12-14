@@ -5,4 +5,4 @@ SOURCES_apps += $(addprefix $(PATH_apps)/converter/,$(addsuffix :-test, \
   converter_controller.cpp \
 ))
 
-$(call i18n_without_universal,converter/i18n/base)
+$(call i18n_with_universal,converter/i18n/base)
