@@ -25,7 +25,7 @@ void AdditionalResultsMenuController::setOptions(
     ExpressionsListController* additionalResults, double conversionValue) {
   m_additionalResults = additionalResults;
   m_conversionValue = conversionValue;
-  m_selectableListView.reloadData();
+  // Data is refreshed in viewWillAppear, once this controller is active.
 }
 
 const char* AdditionalResultsMenuController::title() const {
@@ -64,9 +64,11 @@ KDCoordinate AdditionalResultsMenuController::nonMemoizedRowHeight(int row) {
 }
 
 void AdditionalResultsMenuController::viewWillAppear() {
-  m_selectableListView.reloadData();
-  selectRow(0);
   ViewController::viewWillAppear();
+  selectRow(0);
+  // Restore the selected cell without changing the first responder while the
+  // modal transition is still being prepared.
+  m_selectableListView.reloadData(false);
 }
 
 bool AdditionalResultsMenuController::handleEvent(Ion::Events::Event event) {
