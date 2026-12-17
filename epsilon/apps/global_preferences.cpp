@@ -8,6 +8,8 @@ GlobalPreferences::AppearancePreferencesData*
     GlobalPreferences::s_appearanceData = nullptr;
 GlobalPreferences::AnimationsPreferencesData*
     GlobalPreferences::s_animationsData = nullptr;
+GlobalPreferences::AppLayoutPreferencesData*
+    GlobalPreferences::s_appLayoutData = nullptr;
 
 void GlobalPreferences::Init() {
   Ion::Storage::FileSystem::sharedFileSystem
@@ -30,6 +32,14 @@ void GlobalPreferences::Init() {
   }
   s_animationsData = Ion::Storage::FileSystem::sharedFileSystem
                          ->findSystemRecord<AnimationsPreferencesData>();
+  if (!Ion::Storage::FileSystem::sharedFileSystem->hasRecord(
+          Ion::Storage::Record(AppLayoutPreferencesData::k_recordName,
+                               Ion::Storage::systemExtension))) {
+    Ion::Storage::FileSystem::sharedFileSystem
+        ->initSystemRecord<AppLayoutPreferencesData>();
+  }
+  s_appLayoutData = Ion::Storage::FileSystem::sharedFileSystem
+                        ->findSystemRecord<AppLayoutPreferencesData>();
 }
 
 GlobalPreferences* GlobalPreferences::SharedGlobalPreferences() {
@@ -58,4 +68,48 @@ int GlobalPreferences::sequencesInitialRank() const {
              CountryPreferences::SequencesInitialRank::One);
       return 1;
   }
+}
+
+
+bool GlobalPreferences::builtinAppIsVisible(int snapshotIndex) const {
+  if (snapshotIndex <= 0 || snapshotIndex > k_maxBuiltinApps) {
+    return true;
+  }
+  uint32_t bit = 1u << (snapshotIndex - 1);
+  return (s_appLayoutData->m_hiddenApps & bit) == 0;
+}
+
+void GlobalPreferences::setBuiltinAppVisible(int snapshotIndex, bool visible) {
+  if (snapshotIndex <= 0 || snapshotIndex > k_maxBuiltinApps) {
+    return;
+  }
+  uint32_t bit = 1u << (snapshotIndex - 1);
+  if (visible) {
+    s_appLayoutData->m_hiddenApps &= ~bit;
+  } else {
+    s_appLayoutData->m_hiddenApps |= bit;
+  }
+}
+
+bool GlobalPreferences::hasCustomAppOrder() const {
+  return s_appLayoutData->m_orderCount > 0;
+}
+
+int GlobalPreferences::appOrderCount() const {
+  return s_appLayoutData->m_orderCount;
+}
+
+int GlobalPreferences::appOrderAtPosition(int position) const {
+  assert(position >= 0 && position < s_appLayoutData->m_orderCount);
+  return s_appLayoutData->m_order[position];
+}
+
+void GlobalPreferences::setAppOrder(const uint8_t* order, int count) {
+  if (order == nullptr || count <= 0 || count > k_maxBuiltinApps) {
+    return;
+  }
+  for (int i = 0; i < k_maxBuiltinApps; i++) {
+    s_appLayoutData->m_order[i] = i < count ? order[i] : 0;
+  }
+  s_appLayoutData->m_orderCount = count;
 }

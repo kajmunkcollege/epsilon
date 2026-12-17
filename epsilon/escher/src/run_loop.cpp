@@ -1,5 +1,6 @@
 #include <assert.h>
 #include <escher/run_loop.h>
+#include <escher/gauge_view.h>
 #include <escher/scroll_view.h>
 #include <kandinsky/font.h>
 #if ION_LOG_EVENTS_NAME
@@ -37,9 +38,10 @@ bool RunLoop::step() {
   listenToExternalEvents();
 
   // Fetch the event, if any
-  int eventDuration = ScrollView::animationIsActive()
-                          ? ScrollView::k_animationTickDuration
-                          : Timer::TickDuration;
+  bool animationIsActive = ScrollView::animationIsActive() ||
+                           GaugeView::animationIsActive();
+  int eventDuration = animationIsActive ? ScrollView::k_animationTickDuration
+                                        : Timer::TickDuration;
   int timeout = eventDuration;
 
   Ion::Events::Event event = Ion::Events::getEvent(&timeout);
@@ -56,11 +58,13 @@ bool RunLoop::step() {
 
   m_time += eventDuration;
 
-  if (ScrollView::animationIsActive()) {
+  if (ScrollView::animationIsActive() || GaugeView::animationIsActive()) {
     m_animationTime += eventDuration;
     if (m_animationTime >= ScrollView::k_animationTickDuration) {
       m_animationTime -= ScrollView::k_animationTickDuration;
-      if (ScrollView::animate()) {
+      bool didAnimate = ScrollView::animate();
+      didAnimate = GaugeView::animate() || didAnimate;
+      if (didAnimate) {
         dispatchEvent(Ion::Events::TimerFire);
       }
     }

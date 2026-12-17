@@ -3,6 +3,7 @@
 #include <escher/theme/color_picker.h>
 #include <escher/theme/components.h>
 #include <escher/theme/highlight.h>
+#include <ion/events.h>
 
 namespace Escher {
 
@@ -20,13 +21,86 @@ const uint8_t gaugeIndicatorMask
         {0xFF, 0xFF, 0xE1, 0x0C, 0x00, 0x00, 0x0C, 0xE1, 0xFF, 0xFF},
 };
 
+bool GaugeView::s_animationsEnabled = false;
+GaugeView* GaugeView::s_animatingGauge = nullptr;
+int GaugeView::s_animationFrame = 0;
+
+GaugeView::~GaugeView() {
+  if (s_animatingGauge == this) {
+    s_animatingGauge = nullptr;
+    s_animationFrame = 0;
+  }
+}
+
+void GaugeView::setAnimationsEnabled(bool enabled) {
+  s_animationsEnabled = enabled;
+  if (!enabled && s_animatingGauge) {
+    GaugeView* view = s_animatingGauge;
+    s_animatingGauge = nullptr;
+    s_animationFrame = 0;
+    view->m_level = view->m_targetLevel;
+    view->markWholeFrameAsDirty();
+  }
+}
+
+bool GaugeView::animationIsActive() { return s_animatingGauge != nullptr; }
+
+bool GaugeView::animate() {
+  GaugeView* view = s_animatingGauge;
+  if (!view) {
+    return false;
+  }
+  s_animationFrame++;
+  float progress =
+      static_cast<float>(s_animationFrame) / k_animationFrameCount;
+  float inverse = 1.f - progress;
+  float easedProgress = 1.f - inverse * inverse * inverse;
+  view->m_level = view->m_animationStartLevel +
+                  (view->m_targetLevel - view->m_animationStartLevel) *
+                      easedProgress;
+  if (s_animationFrame >= k_animationFrameCount) {
+    view->m_level = view->m_targetLevel;
+    s_animatingGauge = nullptr;
+    s_animationFrame = 0;
+  }
+  view->markWholeFrameAsDirty();
+  return true;
+}
+
 void GaugeView::setLevel(float level) {
-  if (m_level != level) {
-    level = level < 0 ? 0 : level;
-    level = level > 1 ? 1 : level;
+  level = level < 0 ? 0 : level;
+  level = level > 1 ? 1 : level;
+  if (!m_hasBeenInitialized) {
+    m_level = m_targetLevel = level;
+    m_hasBeenInitialized = true;
+    markWholeFrameAsDirty();
+    return;
+  }
+  if (m_targetLevel == level) {
+    return;
+  }
+
+  if (s_animatingGauge && s_animatingGauge != this) {
+    s_animatingGauge->m_level = s_animatingGauge->m_targetLevel;
+    s_animatingGauge->markWholeFrameAsDirty();
+    s_animatingGauge = nullptr;
+    s_animationFrame = 0;
+  }
+
+  m_targetLevel = level;
+  if (!s_animationsEnabled || Ion::Events::isRepeating()) {
+    if (s_animatingGauge == this) {
+      s_animatingGauge = nullptr;
+      s_animationFrame = 0;
+    }
     m_level = level;
     markWholeFrameAsDirty();
+    return;
   }
+
+  m_animationStartLevel = m_level;
+  s_animatingGauge = this;
+  s_animationFrame = 0;
 }
 
 void GaugeView::setHighlighted(bool highlighted) {

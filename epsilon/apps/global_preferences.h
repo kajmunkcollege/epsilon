@@ -152,6 +152,15 @@ class GlobalPreferences : public Escher::LayoutPreferences::Interface,
   void setAnimationsEnabled(bool enabled) {
     s_animationsData->m_enabled = enabled;
   }
+
+  constexpr static int k_maxBuiltinApps = 32;
+  bool builtinAppIsVisible(int snapshotIndex) const;
+  void setBuiltinAppVisible(int snapshotIndex, bool visible);
+  bool hasCustomAppOrder() const;
+  int appOrderCount() const;
+  int appOrderAtPosition(int position) const;
+  void setAppOrder(const uint8_t* order, int count);
+
   constexpr static int NumberOfBrightnessStates = 12;
   int brightnessLevel() const { return s_data->m_brightnessLevel; }
   void setBrightnessLevel(int brightnessLevel);
@@ -308,6 +317,17 @@ class GlobalPreferences : public Escher::LayoutPreferences::Interface,
   };
   static_assert(sizeof(AnimationsPreferencesData) == 2);
 
+  struct __attribute__((packed)) AppLayoutPreferencesData {
+    friend Ion::Storage::FileSystem;
+    constexpr static char k_recordName[] = "ao";
+    uint8_t m_version = 1;
+    uint8_t m_orderCount = 0;
+    uint8_t m_order[k_maxBuiltinApps] = {};
+    uint32_t m_hiddenApps = 0;
+    bool operator==(const AppLayoutPreferencesData&) const = default;
+  };
+  static_assert(sizeof(AppLayoutPreferencesData) == 38);
+
 #if PLATFORM_DEVICE
   CODE_GUARD(
       global_preferences_size, 1889251624,  //
@@ -320,6 +340,7 @@ class GlobalPreferences : public Escher::LayoutPreferences::Interface,
   static GlobalPreferencesData* s_data;
   static AppearancePreferencesData* s_appearanceData;
   static AnimationsPreferencesData* s_animationsData;
+  static AppLayoutPreferencesData* s_appLayoutData;
 
 #if __EMSCRIPTEN
   /* GlobalPreferencesData lives in the Storage which does not enforce

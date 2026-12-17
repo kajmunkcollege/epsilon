@@ -8,8 +8,13 @@ namespace Escher {
 class GaugeView : public View, public CellWidget {
  public:
   GaugeView() = default;
+  ~GaugeView();
   float level() const { return m_level; }
   void setLevel(float level);
+  static void setAnimationsEnabled(bool enabled);
+  static bool animationIsActive();
+  static bool animate();
+  constexpr static int k_animationFrameCount = 5;
   void drawRect(KDContext* ctx, KDRect rect) const override;
   KDSize minimalSizeForOptimalDisplay() const override;
   constexpr static KDCoordinate k_indicatorDiameter = 10;
@@ -32,7 +37,13 @@ class GaugeView : public View, public CellWidget {
  private:
   constexpr static KDCoordinate k_thickness = 2;
   float m_level = 1.0;
+  float m_targetLevel = 1.0;
+  float m_animationStartLevel = 1.0;
+  bool m_hasBeenInitialized = false;
   bool m_isHighlighted = false;
+  static bool s_animationsEnabled;
+  static GaugeView* s_animatingGauge;
+  static int s_animationFrame;
 };
 
 }  // namespace Escher

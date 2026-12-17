@@ -1,6 +1,7 @@
 #include "apps_container.h"
 
 #include <escher/clipboard.h>
+#include <escher/gauge_view.h>
 #include <escher/scroll_view.h>
 #include <ion.h>
 #include <omg/unreachable.h>
@@ -371,6 +372,7 @@ bool AppsContainer::updateBatteryState() {
 
 void AppsContainer::refreshPreferences() {
   ScrollView::setAnimationsEnabled(SharedGlobalPrefs().animationsEnabled());
+  GaugeView::setAnimationsEnabled(SharedGlobalPrefs().animationsEnabled());
   m_backlightDimmingTimer.setNewTimeout(SharedGlobalPrefs().dimmingTime());
   m_window.refreshPreferences();
 }

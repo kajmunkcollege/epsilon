@@ -3,6 +3,7 @@
 #include <apps/apps_container.h>
 #include <apps/global_preferences.h>
 #include <apps/i18n.h>
+#include <escher/gauge_view.h>
 #include <escher/scroll_view.h>
 #include <assert.h>
 #include <string.h>
@@ -134,6 +135,7 @@ bool AppearanceController::handleEvent(Ion::Events::Event event) {
   GlobalPreferences* prefs = GlobalPreferences::SharedGlobalPreferences();
   prefs->setAnimationsEnabled(!prefs->animationsEnabled());
   ScrollView::setAnimationsEnabled(prefs->animationsEnabled());
+  GaugeView::setAnimationsEnabled(prefs->animationsEnabled());
   m_selectableListView.reloadSelectedCell();
   return true;
 }
