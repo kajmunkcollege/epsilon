@@ -11,6 +11,7 @@
 
 #include "message_tree.h"
 #include "sub_menu/about_controller.h"
+#include "sub_menu/apps_controller.h"
 #include "sub_menu/accessibility_controller.h"
 #include "sub_menu/display_mode_controller.h"
 #include "sub_menu/exam_mode_controller.h"
@@ -68,7 +69,7 @@ class MainController : public Escher::SelectableListViewController<
   constexpr static int k_popUpCellType = 2;
   constexpr static int k_resetCellType = 3;
   // Model index
-  constexpr static int k_indexOfExamModeCell = 11;
+  constexpr static int k_indexOfExamModeCell = 12;
   // Max number of visible cells
   constexpr static int k_numberOfSimpleChevronCells =
       Escher::Metric::MinimalNumberOfScrollableRowsToFillDisplayHeight(
@@ -96,6 +97,7 @@ class MainController : public Escher::SelectableListViewController<
   TestModeController m_testModeController;
   AboutController m_aboutController;
   AppearanceController m_appearanceController;
+  AppsController m_appsController;
   Shared::MessagePopUpController m_resetController;
 };
 

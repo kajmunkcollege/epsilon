@@ -80,6 +80,7 @@ MainController::MainController(Responder* parentResponder)
       m_testModeController(this, this),
       m_aboutController(this),
       m_appearanceController(this),
+      m_appsController(this),
       m_resetController(Invocation::Builder<MainController>(
                             [](MainController* controller, void* sender) {
                               Ion::Reset::coreDeleteApps();
@@ -337,7 +338,9 @@ ViewController* MainController::subControllerForCell(
     case I18n::Message::Country:
   return &m_localizationController;
     case I18n::Message::SettingsAppearance:
-  return &m_appearanceController;
+      return &m_appearanceController;
+    case I18n::Message::SettingsApps:
+      return &m_appsController;
     case I18n::Message::ExamMode:
       return &m_examModeController;
     case I18n::Message::PressToTest:

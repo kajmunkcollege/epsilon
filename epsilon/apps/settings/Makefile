@@ -5,6 +5,7 @@ SOURCES_apps += $(addprefix $(PATH_apps)/settings/,$(addsuffix :-test, \
   main_controller_prompt_none.cpp:-beta:-update \
   main_controller_prompt_update.cpp:+update \
   sub_menu/about_controller.cpp \
+  sub_menu/apps_controller.cpp \
   sub_menu/storage_controller.cpp \
   sub_menu/appearance_controller.cpp \
   sub_menu/accessibility_controller.cpp \
