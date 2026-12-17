@@ -2,6 +2,7 @@
 
 #include <apps/apps_container.h>
 #include <apps/exam_mode_manager.h>
+#include <apps/global_preferences.h>
 #include <apps/home/apps_layout.h>
 #include <ion/keyboard/layout_events.h>
 #include <poincare/preferences.h>
@@ -94,7 +95,7 @@ bool Controller::handleEvent(Ion::Events::Event event) {
     } else {
       iconIndex = eventTextPtr[0] - '1';
     }
-    if (iconIndex >= AppsContainer::sharedAppsContainer()->numberOfApps()) {
+    if (iconIndex >= numberOfIcons()) {
       return false;
     }
     int col = columnOfIconAtIndex(iconIndex);
@@ -122,8 +123,17 @@ bool Controller::handleEvent(Ion::Events::Event event) {
 
 void Controller::handleResponderChainEvent(ResponderChainEvent event) {
   if (event.type == ResponderChainEventType::HasBecomeFirst) {
-    if (selectionDataSource()->selectedRow() == -1) {
-      selectionDataSource()->selectCellAtLocation(0, 0);
+    int selectedRow = selectionDataSource()->selectedRow();
+    int selectedColumn = selectionDataSource()->selectedColumn();
+    if (selectedRow == -1) {
+      m_view.selectableTableView()->selectCellAtLocation(0, 0);
+    } else if (selectedRow >= numberOfRows()) {
+      m_view.selectableTableView()->selectCellAtLocation(columnOfLastIcon(),
+                                                        numberOfRows() - 1);
+    } else if (selectedRow == numberOfRows() - 1 &&
+               (selectedColumn < 0 || selectedColumn > columnOfLastIcon())) {
+      m_view.selectableTableView()->selectCellAtLocation(columnOfLastIcon(),
+                                                        selectedRow);
     }
     App::app()->setFirstResponder(m_view.selectableTableView());
   } else {
@@ -140,27 +150,104 @@ void Controller::fillCellForLocation(HighlightCell* cell, int column, int row) {
   AppCell* appCell = static_cast<AppCell*>(cell);
   AppsContainer* container = AppsContainer::sharedAppsContainer();
   int appIdx = indexOfAppAtColumnAndRow(column, row);
-  if (appIdx >= container->numberOfApps()) {
+  int visibleBuiltinApps = numberOfVisibleBuiltinApps();
+  if (appIdx > numberOfIcons()) {
     appCell->setVisible(false);
   } else {
     appCell->setVisible(true);
-    if (appIdx < container->numberOfBuiltinApps()) {
+    if (appIdx <= visibleBuiltinApps) {
+      int snapshotIndex =
+          visibleBuiltinAppSnapshotIndexAtPosition(appIdx - 1);
       const ::App::Descriptor* descriptor =
-          container->appSnapshotAtIndex(PermutedAppSnapshotIndex(appIdx))
-              ->descriptor();
+          container->appSnapshotAtIndex(snapshotIndex)->descriptor();
       appCell->setBuiltinAppDescriptor(descriptor);
     } else {
       Ion::ExternalApps::App a = container->externalAppAtIndex(
-          appIdx - container->numberOfBuiltinApps());
+          appIdx - visibleBuiltinApps - 1);
       appCell->setExternalApp(a);
     }
   }
 }
 
+bool Controller::hasValidCustomAppOrder() const {
+  const GlobalPreferences& prefs = SharedGlobalPrefs();
+  AppsContainer* container = AppsContainer::sharedAppsContainer();
+  int count = container->numberOfBuiltinApps() - 1;
+  if (!prefs.hasCustomAppOrder() || prefs.appOrderCount() != count ||
+      count <= 0 || count > GlobalPreferences::k_maxBuiltinApps) {
+    return false;
+  }
+
+  bool seen[GlobalPreferences::k_maxBuiltinApps + 1] = {};
+  for (int position = 0; position < count; position++) {
+    int index = prefs.appOrderAtPosition(position);
+    if (index <= 0 || index >= container->numberOfBuiltinApps() ||
+        index > GlobalPreferences::k_maxBuiltinApps || seen[index]) {
+      return false;
+    }
+    seen[index] = true;
+    bool isSettings =
+        container->appSnapshotAtIndex(index)->descriptor()->name() ==
+        I18n::Message::SettingsApp;
+    if (isSettings != (position == count - 1)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+int Controller::orderedAppSnapshotIndex(int position) const {
+  AppsContainer* container = AppsContainer::sharedAppsContainer();
+  int count = container->numberOfBuiltinApps() - 1;
+  assert(position >= 0 && position < count);
+  if (hasValidCustomAppOrder()) {
+    return SharedGlobalPrefs().appOrderAtPosition(position);
+  }
+  return PermutedAppSnapshotIndex(position + 1);
+}
+
+int Controller::numberOfVisibleBuiltinApps() const {
+  AppsContainer* container = AppsContainer::sharedAppsContainer();
+  int count = container->numberOfBuiltinApps() - 1;
+  int visibleCount = 0;
+  for (int position = 0; position < count; position++) {
+    int index = orderedAppSnapshotIndex(position);
+    bool isSettings =
+        container->appSnapshotAtIndex(index)->descriptor()->name() ==
+        I18n::Message::SettingsApp;
+    if (isSettings || SharedGlobalPrefs().builtinAppIsVisible(index)) {
+      visibleCount++;
+    }
+  }
+  assert(visibleCount > 0);
+  return visibleCount;
+}
+
+int Controller::visibleBuiltinAppSnapshotIndexAtPosition(
+    int visiblePosition) const {
+  AppsContainer* container = AppsContainer::sharedAppsContainer();
+  int count = container->numberOfBuiltinApps() - 1;
+  int currentVisiblePosition = 0;
+  for (int position = 0; position < count; position++) {
+    int index = orderedAppSnapshotIndex(position);
+    bool isSettings =
+        container->appSnapshotAtIndex(index)->descriptor()->name() ==
+        I18n::Message::SettingsApp;
+    if (isSettings || SharedGlobalPrefs().builtinAppIsVisible(index)) {
+      if (currentVisiblePosition == visiblePosition) {
+        return index;
+      }
+      currentVisiblePosition++;
+    }
+  }
+  assert(false);
+  return 0;
+}
+
 int Controller::numberOfIcons() const {
   AppsContainer* container = AppsContainer::sharedAppsContainer();
   assert(container->numberOfApps() > 0);
-  return container->numberOfApps() - 1;
+  return numberOfVisibleBuiltinApps() + container->numberOfExternalApps();
 }
 
 void Controller::tableViewDidChangeSelectionAndDidScroll(
@@ -186,9 +273,11 @@ void Controller::switchToSelectedApp() {
   AppsContainer* container = AppsContainer::sharedAppsContainer();
   int appIdx = indexOfAppAtColumnAndRow(selectionDataSource()->selectedColumn(),
                                         selectionDataSource()->selectedRow());
-  if (appIdx < container->numberOfBuiltinApps()) {
+  int visibleBuiltinApps = numberOfVisibleBuiltinApps();
+  if (appIdx <= visibleBuiltinApps) {
+    int snapshotIndex = visibleBuiltinAppSnapshotIndexAtPosition(appIdx - 1);
     ::App::Snapshot* selectedSnapshot =
-        container->appSnapshotAtIndex(PermutedAppSnapshotIndex(appIdx));
+        container->appSnapshotAtIndex(snapshotIndex);
     if (appIsForbidden(selectedSnapshot->descriptor()->name())) {
       App::app()->displayWarning(forbiddenAppMessage());
     } else {
@@ -198,7 +287,7 @@ void Controller::switchToSelectedApp() {
     assert(ExamModeManager::ExamMode().ruleset() == ExamMode::Ruleset::Off);
     m_view.reload();
     Ion::ExternalApps::App a = container->externalAppAtIndex(
-        appIdx - container->numberOfBuiltinApps());
+        appIdx - visibleBuiltinApps - 1);
     container->switchToExternalApp(a);
   }
 }

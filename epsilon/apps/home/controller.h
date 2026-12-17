@@ -50,6 +50,10 @@ class Controller : public Escher::ViewController,
   KDCoordinate defaultColumnWidth() override { return k_cellWidth; }
 
   int numberOfIcons() const;
+  int numberOfVisibleBuiltinApps() const;
+  int orderedAppSnapshotIndex(int position) const;
+  int visibleBuiltinAppSnapshotIndexAtPosition(int visiblePosition) const;
+  bool hasValidCustomAppOrder() const;
   Escher::SelectableTableViewDataSource* selectionDataSource() const;
   void switchToSelectedApp();
   bool appIsForbidden(I18n::Message appName) const;
